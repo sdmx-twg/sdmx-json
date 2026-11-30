@@ -857,6 +857,16 @@ components.
   data messages depends on the data format and which dimensions are referenced.
   If the group (level) is available in the data format used then the attribute
   values should be presented at that group level.
+- timeSeries - Empty *Object* *optional*. This means that the value of the
+  attribute **depends** on the time series, i.e. on **all** of the dimension
+  components **except** the time dimension, and therefore that the value of the
+  attribute can **vary** with each time series. An attribute with this
+  relationship will always be treated as a series level attribute. Where a
+  dataflow uses only a subset of the dimensions of the data structure
+  definition, the attribute relates to all of the dimensions used by the
+  dataflow except the time dimension, and is therefore always relevant for the
+  dataflow. This relationship **must not** be used if the data structure
+  definition does not define a time dimension.
 - observation - Empty *Object* *optional*. This means that the value of the
   attribute **depends** on **all** of the dimension components, and therefore
   that the value of the attribute can **vary** with each observation. An
@@ -890,6 +900,10 @@ days could not be contained in the same data set.
 
     {
         "group": "MY_GROUP"
+    }
+
+    {
+        "timeSeries": {}
     }
 
     {
