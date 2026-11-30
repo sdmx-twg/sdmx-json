@@ -1,0 +1,143 @@
+{
+	"$schema": "https://json.sdmx.org/2.1/sdmx-json-structure-schema.json",
+	"meta": {
+		"id": "IDREF401069",
+		"test": false,
+		"prepared": "2026-11-30T00:00:00Z",
+		"contentLanguages": [
+			"en"
+		],
+		"sender": {
+			"id": "ECB"
+		},
+		"receivers": [
+			{
+				"id": "not_supplied"
+			}
+		]
+	},
+	"data": {
+		"dataStructures": [
+			{
+				"id": "ECB_EXR_P",
+				"version": "1.0",
+				"agencyID": "ECB",
+				"isExternalReference": false,
+				"isPartial": true,
+				"name": "Exchange Rates (partial data structure definition example)",
+				"names": {
+					"en": "Exchange Rates (partial data structure definition example)"
+				},
+				"description": "The dataflow EXR_NO_SUFFIX only uses a subset of the dimensions of this data structure definition (EXR_SUFFIX is excluded). When the dataflow is returned together with its descendants, the data structure definition is flagged as partial and only the portion relevant for the dataflow is communicated: the dimension EXR_SUFFIX and the attribute COLLECTION, which depends on EXR_SUFFIX, are omitted.",
+				"dataStructureComponents": {
+					"attributeList": {
+						"id": "AttributeDescriptor",
+						"attributes": [
+							{
+								"id": "UNIT_MULT",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).UNIT_MULT",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_UNIT_MULT(1.0)"
+								}
+							},
+							{
+								"id": "OBS_STATUS",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"observation": {}
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).OBS_STATUS",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_OBS_STATUS(1.0)"
+								}
+							}
+						]
+					},
+					"dimensionList": {
+						"id": "DimensionDescriptor",
+						"dimensions": [
+							{
+								"id": "FREQ",
+								"position": 1,
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).FREQ",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_FREQ(1.0)"
+								}
+							},
+							{
+								"id": "CURRENCY",
+								"position": 2,
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).CURRENCY",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_CURRENCY(1.0)"
+								}
+							},
+							{
+								"id": "CURRENCY_DENOM",
+								"position": 3,
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).CURRENCY_DENOM",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_CURRENCY(1.0)"
+								}
+							},
+							{
+								"id": "EXR_TYPE",
+								"position": 4,
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).EXR_TYPE",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_EXR_TYPE(1.0)"
+								}
+							}
+						],
+						"timeDimension": {
+							"id": "TIME_PERIOD",
+							"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).TIME_PERIOD",
+							"localRepresentation": {
+								"format": {
+									"dataType": "ObservationalTimePeriod"
+								}
+							}
+						}
+					},
+					"measureList": {
+						"id": "MeasureDescriptor",
+						"measures": [
+							{
+								"id": "OBS_VALUE",
+								"usage": "mandatory",
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).OBS_VALUE"
+							}
+						]
+					}
+				}
+			}
+		],
+		"dataflows": [
+			{
+				"id": "EXR_NO_SUFFIX",
+				"version": "1.0",
+				"agencyID": "ECB",
+				"isExternalReference": false,
+				"name": "ECB Exchange Rates (without series variation suffix)",
+				"names": {
+					"en": "ECB Exchange Rates (without series variation suffix)"
+				},
+				"structure": "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=ECB:ECB_EXR_P(1.0)",
+				"dimensionConstraint": [
+					"FREQ",
+					"CURRENCY",
+					"CURRENCY_DENOM",
+					"EXR_TYPE"
+				]
+			}
+		]
+	}
+}
