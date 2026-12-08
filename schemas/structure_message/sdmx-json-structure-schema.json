@@ -3965,7 +3965,18 @@
 			]
 		},
 		"CustomStructureBaseType":{
-			"description":"CustomStructureBaseType provides an enumeration of the SDMX base types available to a custom structure definition. 'Maintainable' (the default, and omitted when it applies) indicates that instances are plain maintainable artefacts; 'ItemScheme' indicates that instances are item schemes, the 'items' property of the definition declaring the item type.",
+			"description":"CustomStructureBaseType is the base of a custom structure definition: either one of the SDMx base types (see CustomStructureSDMXBaseType), or a reference, by URN, to the abstract custom structure definition which the definition extends. The reference is to an explicit version of that definition; late binding is not permitted.",
+			"anyOf":[
+				{
+					"$ref":"#/$defs/CustomStructureSDMXBaseType"
+				},
+				{
+					"$ref":"#/$defs/CustomStructureDefinitionUrnType"
+				}
+			]
+		},
+		"CustomStructureSDMXBaseType":{
+			"description":"CustomStructureSDMXBaseType provides an enumeration of the SDMX base types available to a custom structure definition. 'Maintainable' (the default, and omitted when it applies) indicates that instances are plain maintainable artefacts; 'ItemScheme' indicates that instances are item schemes, the 'items' property of the definition declaring the item type.",
 			"type":"string",
 			"enum":[
 				"Maintainable",
@@ -3982,7 +3993,7 @@
 			]
 		},
 		"CustomStructureDefinitionType":{
-			"description":"CustomStructureDefinitionType describes the structure of a custom structure definition. A custom structure definition allows an agency to define the schema of a new maintainable structure type which does not exist in the SDMX Information Model. It declares the content model to which instances of the custom structure must conform: a collection of properties, the mutually exclusive constraints over those properties, and a collection of locally defined custom types. Unless the artefact is returned as a stub, it must contain the 'sdmxClassName' property. When 'base' is 'ItemScheme', the definition must declare a property identified 'items' whose representation is a 'customType' extending 'Nameable'; that property plays the item role and may occur zero or more times.",
+			"description":"CustomStructureDefinitionType describes the structure of a custom structure definition. A custom structure definition allows an agency to define the schema of a new maintainable structure type which does not exist in the SDMX Information Model. It declares the content model to which instances of the custom structure must conform: a collection of properties, the mutually exclusive constraints over those properties, and a collection of locally defined custom types. Unless the artefact is returned as a stub, it must contain the 'sdmxClassName' property. When 'base' is 'ItemScheme', the definition must declare a property identified 'items' whose representation is a 'customType' extending 'Nameable'; that property plays the item role and may occur zero or more times. A custom structure definition may be abstract, in which case it has no instances of its own and exists to be extended by other custom structure definitions. A definition which extends an abstract definition inherits the properties, mutually exclusive sets and custom types of that definition, and the content it declares itself is added to what it inherits.",
 			"type":"object",
 			"allOf":[
 				{
@@ -3992,12 +4003,17 @@
 					"properties":{
 						"sdmxClassName":{
 							"$ref":"#/$defs/ClassNameType",
-							"description":"The class name used in the URN of instances of this custom structure definition (e.g. PivotTable). It is decoupled from the identifier of the definition; the maintenance agency is responsible for ensuring that the same class name is not used by two different custom structure definitions which it maintains."
+							"description":"The class name used in the URN of instances of this custom structure definition (e.g. PivotTable). It is decoupled from the identifier of the definition; the maintenance agency is responsible for ensuring that the same class name is not used by two different custom structure definitions which it maintains. An abstract definition has a class name even though it has no instances: the class identifies the definition and every definition which extends it, so that a system can address them collectively (e.g. to retrieve the instances of all definitions which extend it, or as the target class of a reference). The URN of an instance always carries the class name of the non-abstract definition to which the instance conforms, never that of a definition which it extends."
 						},
 						"base":{
 							"$ref":"#/$defs/CustomStructureBaseType",
 							"default":"Maintainable",
-							"description":"The SDMX base type which instances of this custom structure definition extend. Instances are always maintainable artefacts (agencyID, id, version and name as a minimum), so the field is omitted when it holds its default of 'Maintainable'. If the base is 'ItemScheme', the definition must declare an 'items' property whose representation is a 'customType' extending 'Nameable'."
+							"description":"What this custom structure definition extends: either an SDMx base type ('Maintainable', the default, or 'ItemScheme'), or a reference, by URN, to an abstract custom structure definition. Instances are always maintainable artefacts (agencyID, id, version and name as a minimum), so the field is omitted when it holds its default of 'Maintainable'. Where the base is a reference, only an abstract definition (isAbstract true) may be referenced; the extending definition may itself be abstract, so that chains of any depth may be built, but the chain must be acyclic and ends at a definition whose base is 'Maintainable' or 'ItemScheme'. That SDMx base type is the base type of every definition in the chain, and determines the URN package of their instances (custom or customscheme). The extending definition inherits every property, mutually exclusive set and custom type of the definition it extends, and of those which that definition in turn extends. Extension is additive only: the extending definition must not declare a property or a custom type with an identifier which it inherits, and must not name an inherited property as a member of a mutually exclusive set. Its own properties and custom types may use inherited custom types ('customType', 'extendsType'), and its indirect reference properties may name an inherited property as their context. The reference is to an explicit version; late binding (e.g. 1.0+.0) is not permitted. The content of the extended definition is part of the content model of this one, so the class which this definition describes, and the instance schema generated from it, must not change without a change to the version of this definition. To take up a new version of the definition it extends, a definition is itself given a new version. If the SDMx base type is 'ItemScheme', the definition must have an 'items' property whose representation is a 'customType' extending 'Nameable'; the property may be inherited from an extended definition, and an abstract definition may leave it to be declared by the definitions which extend it."
+						},
+						"isAbstract":{
+							"type":"boolean",
+							"default":false,
+							"description":"isAbstract, if true, indicates that the custom structure definition is abstract. An abstract definition can not have instances: no instance may reference it as its 'customStructureDefinition', and no instance schema is generated for it. It exists to be extended by other definitions, which reference it as their base and inherit its content. An abstract definition is in every other respect a normal custom structure definition; in particular it has an sdmxClassName and a base. The field is omitted when it holds its default of false."
 						},
 						"properties":{
 							"type":"array",
@@ -4020,7 +4036,7 @@
 							"minItems":1,
 							"items":{
 								"$ref":"#/$defs/LocalCustomTypeType",
-								"description":"customType defines a reusable complex type which is local to this custom structure definition, and which may be used as the representation of properties."
+								"description":"customType defines a reusable complex type which is local to this custom structure definition, and which may be used as the representation of properties. It is also available to every custom structure definition which extends this one."
 							}
 						}
 					}
@@ -4113,7 +4129,7 @@
 				},
 				"customType":{
 					"$ref":"#/$defs/NCNameIDType",
-					"description":"customType describes a property whose representation is a custom type defined in this custom structure definition, referenced by its identifier. A custom type may reference itself or its containing type, allowing recursive structures (e.g. an explicit hierarchy of items)."
+					"description":"customType describes a property whose representation is a custom type defined in this custom structure definition, or inherited from a definition which it extends, referenced by its identifier. A custom type may reference itself or its containing type, allowing recursive structures (e.g. an explicit hierarchy of items)."
 				},
 				"reference":{
 					"type":"array",
@@ -4121,7 +4137,7 @@
 					"description":"reference describes a reference property; in instances the property holds the URN of the referenced artefact. The array gives the permitted targets as the classes which may be referenced; when several are given the permitted set is their union.",
 					"items":{
 						"$ref":"#/$defs/ReferenceTargetClassType",
-						"description":"The class which the property may reference: a class of the SDMX Information Model (e.g. Dataflow), or the class of instances of a custom structure definition qualified by the URN package of the instances (e.g. custom.imf.PivotTable, or customscheme.oecd.Glossary for a definition which extends ItemScheme). The qualified class identifies the custom structure definition by its maintenance agency and class name, independently of its version, and may be this definition or one maintained by any agency."
+						"description":"The class which the property may reference: a class of the SDMX Information Model (e.g. Dataflow), or the class of instances of a custom structure definition qualified by the URN package of the instances (e.g. custom.imf.PivotTable, or customscheme.oecd.Glossary for a definition which extends ItemScheme). The qualified class identifies the custom structure definition by its maintenance agency and class name, independently of its version, and may be this definition or one maintained by any agency. If the class is that of an abstract custom structure definition, the property may reference an instance of any definition which extends it, directly or transitively."
 					}
 				},
 				"indirectReference":{
@@ -4142,7 +4158,7 @@
 			"uniqueItems":true,
 			"items":{
 				"$ref":"#/$defs/NCNameIDType",
-				"description":"The identifier of a property declared in the same container."
+				"description":"The identifier of a property declared in the same container. Properties which a custom structure definition inherits from a definition it extends can not be members, as that would restrict the inherited content model."
 			}
 		},
 		"IndirectReferencePropertyType":{
@@ -4151,11 +4167,11 @@
 			"properties":{
 				"targetClass":{
 					"$ref":"#/$defs/ReferenceTargetClassType",
-					"description":"The class of the object identified by the property value. The class is either a class of the SDMX Information Model (e.g. Dimension, Code), or the class of an object within instances of a custom structure definition qualified by the URN package of the instances (e.g. custom.imf.PivotTableRow, customscheme.oecd.GlossaryTerm). A qualified class may be that of the instances themselves or of an identifiable custom type within them; which of the two is determined by the custom structure definition which declares the class."
+					"description":"The class of the object identified by the property value. The class is either a class of the SDMX Information Model (e.g. Dimension, Code), or the class of an object within instances of a custom structure definition qualified by the URN package of the instances (e.g. custom.imf.PivotTableRow, customscheme.oecd.GlossaryTerm). A qualified class may be that of the instances themselves or of an identifiable custom type within them; which of the two is determined by the custom structure definition which declares the class. If the class is that of a custom type declared in an abstract custom structure definition (e.g. custom.imf.Axis), the object may be of that type within an instance of any definition which inherits it."
 				},
 				"context":{
 					"$ref":"#/$defs/NCNameIDType",
-					"description":"The identifier of the reference property which establishes the resolution context. This may be a sibling property, or, from within a custom type, a property defined at the root level of the custom structure definition."
+					"description":"The identifier of the reference property which establishes the resolution context. This may be a sibling property, or, from within a custom type, a property defined at the root level of the custom structure definition, in either case including a property inherited from an extended definition."
 				}
 			},
 			"required":[
@@ -4177,7 +4193,7 @@
 			"properties":{
 				"id":{
 					"$ref":"#/$defs/NCNameIDType",
-					"description":"Identifier of the custom type, which must be unique within the custom structure definition."
+					"description":"Identifier of the custom type, which must be unique within the custom structure definition, including the custom types which the definition inherits from a definition it extends."
 				},
 				"name":{
 					"$ref":"#/$defs/localisedBestMatchText",
@@ -4201,11 +4217,11 @@
 				},
 				"extendsType":{
 					"$ref":"#/$defs/NCNameIDType",
-					"description":"References, by identifier, another custom type defined in the same custom structure definition which this custom type extends. It must not be used together with 'extends'."
+					"description":"References, by identifier, another custom type which this custom type extends, defined in the same custom structure definition or inherited from a definition which it extends. It must not be used together with 'extends'."
 				},
 				"sdmxClassName":{
 					"$ref":"#/$defs/ClassNameType",
-					"description":"The class name used for the automatic generation of URNs of objects of this type within an instance (e.g. PivotTableRow). It is required when the custom type extends, directly or transitively, Identifiable or Nameable, and must not be used for purely annotatable types. Each type in an extension chain must declare its own, unique class name so that generated URNs remain unique."
+					"description":"The class name used for the automatic generation of URNs of objects of this type within an instance (e.g. PivotTableRow). It is required when the custom type extends, directly or transitively, Identifiable or Nameable, and must not be used for purely annotatable types. Each type in an extension chain must declare its own, unique class name so that generated URNs remain unique. For a custom type declared in a non-abstract custom structure definition, the class name is used in generated URNs as it stands (e.g. custom.imf.PivotTableRow). A custom type declared in an abstract custom structure definition is inherited by every definition which extends that definition, so its class name alone would not make the generated URNs unique: within instances of a non-abstract definition, the class of objects of an inherited custom type is the class name of that non-abstract definition followed by the class name of the custom type, in the URN package of that definition (e.g. a custom type with the class name Axis, inherited by a definition with the class name Chart maintained by IMF, gives custom.imf.ChartAxis). The maintenance agency of the non-abstract definition is responsible for ensuring that a class name derived in this way is not otherwise used by a definition which it maintains. The class name of the custom type qualified by the package of the abstract definition which declares it (e.g. custom.imf.Axis) is never the class of a URN; like the class name of the abstract definition, it identifies the objects of that type collectively, across the instances of every definition which inherits the type."
 				},
 				"properties":{
 					"type":"array",
@@ -4261,7 +4277,7 @@
 					"properties":{
 						"customStructureDefinition":{
 							"$ref":"#/$defs/CustomStructureDefinitionReferenceType",
-							"description":"Urn reference to the custom structure definition to which this instance conforms. Because the reference includes the version of the definition, instances conforming to different versions of the same definition may coexist in one message."
+							"description":"Urn reference to the custom structure definition to which this instance conforms. Because the reference includes the version of the definition, instances conforming to different versions of the same definition may coexist in one message. The definition is never an abstract one: an instance of a definition which extends an abstract definition references the extending definition."
 						},
 						"isPartial":{
 							"type":"boolean",
@@ -6538,6 +6554,11 @@
 			"description":"CustomStructureDefinitionReferenceType is a type for referencing a custom structure definition. It consists of a URN.",
 			"type":"string",
 			"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=([A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*):([A-Za-z0-9_@$-]+)\\((((0|[1-9]\\d*)(\\.(0|[1-9]\\d*))?)|((0|[1-9]\\d*)(\\.(0|[1-9]\\d*)){2}(-(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*))(\\.(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*)))*)?)|(((0|[1-9]\\d*)\\+\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*))|((0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\+\\.(0|[1-9]\\d*))|((0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\+)))\\)$"
+		},
+		"CustomStructureDefinitionUrnType":{
+			"description":"CustomStructureDefinitionUrnType is the URN of a custom structure definition. Unlike CustomStructureDefinitionReferenceType it identifies one explicit version of the definition, and does not allow a wildcarded (late bound) version.",
+			"type":"string",
+			"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=([A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*):([A-Za-z0-9_@$-]+)\\((((0|[1-9]\\d*)(\\.(0|[1-9]\\d*))?)|((0|[1-9]\\d*)(\\.(0|[1-9]\\d*)){2}(-(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*))(\\.(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*)))*)?))\\)$"
 		},
 		"CustomStructureInstanceReferenceType":{
 			"description":"CustomStructureInstanceReferenceType is a type for referencing an instance of a custom structure definition. It consists of a URN whose package is 'custom', or 'customscheme' if the custom structure definition extends ItemScheme, followed by the period separated agency identifier(s) of the agency which maintains the custom structure definition, in lower case, and whose class is the class name of that definition (e.g. urn:sdmx:org.sdmx.infomodel.custom.imf.PivotTable=OECD:POP_SEX_AGE(1.0.0), urn:sdmx:org.sdmx.infomodel.customscheme.oecd.Glossary=ECB:STAT_GLOSSARY(1.0.0)). The item scheme differentiator is the root token of the package so that it can not be mistaken for an agency identifier, and the version of the definition to which an instance conforms is carried by the reference to its definition, not by the URN class. Dynamically generated schemas restrict this type to the class and agency of a specific custom structure definition.",

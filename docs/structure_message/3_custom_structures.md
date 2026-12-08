@@ -52,9 +52,12 @@ Long descriptions are trimmed from the fragments to keep them readable.
 
 ## 1. What the generated schema validates
 
-Generate **one schema per CSD version**, and have it validate **one instance
-object** — a single member of the message's `data/customStructures` array — not a
-whole message. Combining the instance schemas into a message-level schema is a
+Generate **one schema per version of each non-abstract CSD**, and have it
+validate **one instance object** — a single member of the message's
+`data/customStructures` array — not a whole message. A CSD which sets
+`isAbstract` to `true` has no instances, so no schema is generated for it; its
+content reaches a schema only through the definitions which extend it (see
+*Abstract definitions and extension* in section 2). Combining the instance schemas into a message-level schema is a
 separate step, covered in the next section.
 
 ```json
@@ -82,7 +85,7 @@ published, the URN of the CSD that the schema is generated for should be used.
 
 **$ref** - `#/$defs/<SdmxClassName>`, using the `sdmxClassName` defined in the CSD
 
-**$defs** - one entry per Custom Type defined in the CSD, one additional entry for
+**$defs** - one entry per Custom Type defined in the CSD or inherited by it, one additional entry for
 the SdmxClassName defined in the CSD, and one `Abstract` entry for each Custom Type
 which is extended by another (see section 4).
 
@@ -128,13 +131,164 @@ The root type is the SdmxClassName of the CSD, with the following properties:
    `links`, `annotations`, `isPartial` and `customStructureDefinition`.
 2. `{"$ref": "<structure-schema>#/$defs/specificationExtensions"}` - allows `x-`
    extension fields.
-3. A branch declaring the CSD's own properties, following the rules in section 5.
+3. A branch declaring the CSD's properties — those it inherits, when its `base`
+   is another definition (see below), and its own — following the rules in
+   section 5.
 
 **unevaluatedProperties**  fixed value `false`
 
 As the root type is also a custom type, the rules in section 5 apply to the `properties` section. In addition
 this section requires the `customStructureDefinition` property which defines the URN of the CSD which this schema 
 is generated for.
+
+### Abstract definitions and extension
+
+A CSD may set `isAbstract` to `true`. An abstract definition cannot have
+instances; it exists to be extended by other definitions, which reference it by
+URN in their `base` field, in place of `Maintainable` or `ItemScheme`, and
+inherit its properties, mutually exclusive sets and custom types. The pair in
+the samples is `visualisation_csd.json`, which is abstract, and
+`chart_csd.json`, which extends it:
+
+```json
+{
+    "id": "VISUALISATION", "version": "1.0.0", "agencyID": "IMF",
+    "sdmxClassName": "Visualisation",
+    "isAbstract": true,
+    "properties": [
+        { "id": "dataflow", "maxOccurs": 1, "reference": ["Dataflow"] },
+        { "id": "axes", "minOccurs": 0, "customType": "AxisType" }
+    ],
+    "customTypes": [
+        { "id": "AxisType", "extends": "Identifiable", "sdmxClassName": "Axis", "properties": [ "…" ] }
+    ]
+}
+```
+```json
+{
+    "id": "CHART", "version": "1.0.0", "agencyID": "IMF",
+    "sdmxClassName": "Chart",
+    "base": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:VISUALISATION(1.0.0)",
+    "properties": [
+        { "id": "chartType", "maxOccurs": 1, "format": { "dataType": "String", "pattern": "(bar|line|pie|scatter)" } },
+        { "id": "measure", "maxOccurs": 1, "indirectReference": { "targetClass": "Measure", "context": "dataflow" } },
+        { "id": "series", "minOccurs": 0, "customType": "SeriesType" }
+    ],
+    "customTypes": [
+        { "id": "SeriesType", "extendsType": "AxisType", "sdmxClassName": "ChartSeries", "properties": [ "…" ] }
+    ]
+}
+```
+
+The rules the definitions themselves must follow are:
+
+- **Only an abstract definition may be a base**, and a definition has one base.
+  The extending definition may itself be abstract, so chains can be of any
+  depth, but they must be acyclic. A non-abstract definition is therefore always
+  a leaf, and the class in an instance URN identifies exactly one definition.
+- **Every chain ends at an SDMx base type.** Following the `base` references
+  upwards always arrives at a definition whose `base` is `Maintainable` (stated
+  or by default) or `ItemScheme`, and that is the SDMx base type of every
+  definition in the chain. It is what selects `custom` or `customscheme` as the
+  root package token of the instance URN. When it is `ItemScheme`, an abstract
+  definition may leave the `items` property for the extending definitions to
+  declare — which lets each of them give its items a different type — but every
+  non-abstract definition must end up with one, declared or inherited.
+- **An abstract definition still has an `sdmxClassName`.** No instance URN
+  carries it, but it identifies the definition together with everything that
+  extends it, so a system can work at the abstract level — retrieve every
+  `custom.imf.Visualisation` maintained by an agency, say, and get back charts
+  and any other kind of visualisation. It is also a valid reference target (see
+  section 5b).
+- **An inherited identifiable custom type takes a class per extending
+  definition.** `AxisType` is declared once, in the abstract definition, with
+  the class name `Axis`, but it is inherited by every definition extending
+  `VISUALISATION`. If its objects all took the URN class `custom.imf.Axis`, an
+  axis `X` of a chart `OECD:POP(1.0.0)` and an axis `X` of a map
+  `OECD:POP(1.0.0)` — two different instances, of two different classes — would
+  have the same URN. So within instances of a non-abstract definition, the class
+  of an inherited custom type is **the class name of that definition followed by
+  the class name of the type**, in that definition's own package:
+  `custom.imf.ChartAxis` for the axes of a chart, `custom.imf.MapAxis` for those
+  of a map. Nothing is declared for this; the name is derived, so every system
+  arrives at the same URN. The agency of the extending definition is responsible
+  for the derived name not clashing with another class it maintains. A custom
+  type which the extending definition declares itself keeps its declared class
+  name — `SeriesType` is `custom.imf.ChartSeries` — and `custom.imf.Axis`, like
+  `custom.imf.Visualisation`, appears in no URN but names the axes of every kind
+  of visualisation collectively, for example as the `targetClass` of an indirect
+  reference. As these URNs are derived and not reported (section 6), the rule
+  has no effect on the generated schema.
+- **Extension is additive only**, as it is for custom types. An extending
+  definition must not declare a property or custom type whose identifier it
+  inherits, and its `mutuallyExclusive` sets may only name properties which it
+  declares itself. It may use what it inherits: `SeriesType` extends the
+  inherited `AxisType`, and `measure` takes the inherited `dataflow` property as
+  the context of its indirect reference.
+- **The reference is to an explicit version.** `base` accepts the URN of one
+  version of the abstract definition (`1.0.0`) and not a wildcarded, late bound
+  one (`1.0+.0`). Late binding exists so that metadata can evolve — a new code
+  in a codelist — without touching what references it, but an abstract
+  definition is not that kind of content: it is part of the class which the
+  extending definition describes. That class must not change unless the version
+  of the extending definition changes, so taking up a new version of a base
+  always means issuing a new version of every definition which extends it.
+
+To generate the schema of an extending definition, **flatten the chain**:
+resolve each `base` reference in turn, start from the definition at the top of
+the chain, work down to the definition being generated, and treat the
+properties, mutually exclusive sets and custom types collected along the way as
+if that definition had declared them all itself. Everything else — the `$id`,
+the name of the root type and the `const` of `customStructureDefinition` — is
+taken from the definition being generated, never from one it extends:
+
+```json
+"Chart": {
+    "type": "object",
+    "allOf": [
+        { "$ref": "<structure-schema>#/$defs/CustomStructureInstanceType" },
+        { "$ref": "<structure-schema>#/$defs/specificationExtensions" },
+        {
+            "properties": {
+                "customStructureDefinition": {
+                    "const": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:CHART(1.0.0)"
+                },
+                "dataflow":  { "$ref": "<structure-schema>#/$defs/DataflowReferenceType" },
+                "axes":      { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/AxisType" } },
+                "chartType": { "type": "string", "pattern": "^(bar|line|pie|scatter)$" },
+                "measure":   { "$ref": "<structure-schema>#/$defs/idType" },
+                "series":    { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/SeriesType" } }
+            },
+            "required": ["dataflow", "chartType", "measure"]
+        }
+    ],
+    "unevaluatedProperties": false
+}
+```
+
+`dataflow` and `axes` are inherited; nothing in the generated type distinguishes
+them from the properties `CHART` declares. The inherited custom types are
+generated into the same schema by the rules of sections 3 and 4, so
+`chart_1.0.0-schema.json` defines `AxisType` and — because `SeriesType` extends
+it — `AbstractAxisType` alongside `SeriesType`, and is complete without any
+schema for `VISUALISATION`. The root type is deliberately flattened rather than
+built from a shared definition for the abstract CSD: one generated schema then
+depends on no other, and the wrapper needs nothing for a definition which has
+no instances. Note that the `Abstract` prefix of section 4 is a device for
+sharing the properties of an extended custom type and has nothing to do with
+`isAbstract`.
+
+Flattening means a generator must be able to resolve the whole chain. A
+definition whose chain cannot be resolved cannot have a schema generated, and
+its instances are treated like those of any unknown definition. Because every
+reference in the chain names an explicit version, the schema remains a function
+of the definition alone: one version of a definition always resolves to the same
+chain and always generates the same schema.
+
+The official structure schema checks that `base` is an SDMx base type or the URN
+of an explicit version of a custom structure definition. That the definition
+exists and is abstract, and the other rules listed above, are left to the
+system.
 
 
 ## 3. Custom Types
@@ -379,6 +533,7 @@ tightest type in the structure schema:
 | one SDMX class with a matching reference type | that type, e.g. `<structure-schema>#/$defs/DataflowReferenceType` |
 | several classes | `anyOf` of their reference types |
 | one package qualified custom class (e.g. `custom.imf.PivotTable`) | `<structure-schema>#/$defs/CustomStructureInstanceReferenceType`, narrowed by a `pattern` to that class |
+| the custom class of an abstract definition (e.g. `custom.imf.Visualisation`) | `<structure-schema>#/$defs/CustomStructureInstanceReferenceType`, not narrowed |
 | a class with no dedicated reference type, or `Any` | `<structure-schema>#/$defs/urn` |
 
 ```json
@@ -401,6 +556,14 @@ and, for a property that may point at either of two classes:
     ]
 }
 ```
+
+A target which is the class of an abstract definition admits an instance of any
+definition extending it, and the URN of such an instance carries the extending
+definition's class (`custom.imf.Chart`), not the abstract one. The set of
+extending definitions is open — any agency may add one later — so no pattern can
+enumerate them, and whether the referenced instance really is a visualisation is
+left to the system. A generator has to resolve the target definition to know
+whether it is abstract; if it cannot, it must not narrow the type.
 
 **`indirectReference`** → the value is an identifier, not a URN. The
 `targetClass` may be an SDMX class or a package qualified custom class (e.g.
@@ -453,7 +616,9 @@ members you need one clause per pair, since `required` means *all of*. A set of
   ```
 
   and not `"urn": "urn:sdmx:org.sdmx.infomodel.custom.imf.PivotTableRow=OECD:POP_SEX_AGE(1.0.0).AGE_COL"`,
-  even though that is the URN the object has. The instance itself, being
+  even though that is the URN the object has. (For an object of a custom type
+  inherited from an abstract definition the class in that URN is derived; see
+  *Abstract definitions and extension* in section 2.) The instance itself, being
   maintainable, may still carry its own URN in `links` in the usual way.
 - **Ordering.** JSON object members are unordered, and property order in a CSD
   carries no meaning in JSON.
@@ -481,7 +646,8 @@ It has two parts, combined with `allOf` so that both apply to the same message:
 ```
 
 **Part two** navigates to `data` → `customStructures` → `items` and adds one
-`if`/`then` per known CSD:
+`if`/`then` per known, non-abstract CSD (an abstract definition has no instances
+and no generated schema, so it contributes nothing):
 
 ```json
 {
@@ -528,9 +694,10 @@ instance's *own* URN plays no part in this and need not be present.
 
 # Examples
 
-Three custom structure definitions — one of each `base`, and one which references
-the instances of the other two — with the derived schema and a conforming
-instance for each. They are the JSON equivalents of the samples in
+Five custom structure definitions — one of each SDMx `base`, one which references
+the instances of those two, and an abstract definition with one which extends
+it — with the derived schema and a conforming instance for each non-abstract
+one. They are the JSON equivalents of the samples in
 `Custom Structure Definition` in the [sdmx-ml](https://github.com/sdmx-twg/sdmx-ml)
 repository, so the two formats can be compared side by side.
 
@@ -545,9 +712,13 @@ repository, so the two formats can be compared side by side.
 | `dashboard_csd.json` | A CSD maintained by OECD whose panels reference the instances of the two IMF definitions above: a `reference` to a `custom.imf.PivotTable` and to a `customscheme.imf.Glossary`, and `indirectReference`s to a `custom.imf.PivotTableRow` and a `customscheme.imf.GlossaryTerm` within them. Also shows an indirect reference whose context is a property of the definition rather than a sibling. |
 | `dashboard_1.0.0-schema.json` | The schema derived from it, showing how a custom target class becomes a pattern-narrowed `CustomStructureInstanceReferenceType`. |
 | `dashboard_instance.json` | A dashboard maintained by ECB, conforming to the OECD definition, over the pivot table and glossary instances above. |
-| `csd_validation-schema.json` | The wrapper described in the previous section, covering all three definitions. |
+| `visualisation_csd.json` | An abstract CSD (`isAbstract: true`) holding the properties and custom type common to visualisations of a dataflow. It has no derived schema and no instances. |
+| `chart_csd.json` | A CSD whose `base` is a reference to the abstract one, adding its own properties, extending an inherited custom type and using an inherited property as the context of an indirect reference. |
+| `chart_1.0.0-schema.json` | The schema derived from it, with the inherited content flattened in. |
+| `chart_instance.json` | A chart maintained by OECD, conforming to the IMF `CHART` definition. |
+| `csd_validation-schema.json` | The wrapper described in the previous section, covering the four non-abstract definitions. |
 
-To validate the three instances in full, run them against
+To validate the four instances in full, run them against
 `csd_validation-schema.json` with any JSON Schema draft 2019-09 validator. The
 generated schemas are identified by URN, so register them with the validator
 from these files rather than expecting it to fetch them; the

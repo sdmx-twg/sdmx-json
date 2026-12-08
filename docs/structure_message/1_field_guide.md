@@ -446,8 +446,8 @@ MetadataProviderSchemes, DataConsumerScheme, OrganisationUnitScheme,
 ReportingTaxonomy, CustomTypeScheme, VtlMappingScheme,
 NamePersonalisationScheme, RulesetScheme, UserDefinedOperatorScheme, as well as
 every *[customStructure](#customstructure)* whose
-*[customStructureDefinition](#customstructuredefinition)* declares a `base` of
-`ItemScheme`) share the
+*[customStructureDefinition](#customstructuredefinition)* has a `base` of
+`ItemScheme`, declared or inherited from the definition it extends) share the
 *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
 
 In addition, they share the following common object properties:
@@ -3032,6 +3032,11 @@ Information Model. It declares the content model to which
 collection of properties, the mutually exclusive constraints over those
 properties, and a collection of locally defined custom types.
 
+A custom structure definition may be abstract. An abstract definition has no
+instances of its own; it exists to be extended by other custom structure
+definitions, which reference it as their `base` and inherit its properties,
+mutually exclusive sets and custom types, adding their own to them.
+
 See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
 
 In addition, `customStructureDefinition` has the following properties:
@@ -3041,14 +3046,53 @@ In addition, `customStructureDefinition` has the following properties:
   identifier of the definition; the maintenance agency is responsible for
   ensuring that the same class name is not used by two different custom
   structure definitions which it maintains. Class names are in camel case,
-  starting with an upper case letter.
-- base - *String* *optional*. The SDMX base type which instances of this custom
-  structure definition extend, either `Maintainable` or `ItemScheme`. Instances
-  are always maintainable artefacts (`agencyID`, `id`, `version` and `name` as a
-  minimum), so the field is omitted when it holds its default of `Maintainable`.
-  If the base is `ItemScheme`, the definition must declare an `items` property
-  whose representation is a `customType` extending `Nameable`; that property
-  plays the item role and instances report their items in the `items` field.
+  starting with an upper case letter. An abstract definition has a class name
+  even though it has no instances: the class identifies the definition and
+  every definition which extends it, so that a system can address them
+  collectively (e.g. to retrieve the instances of all definitions which extend
+  it, or as the target class of a reference). The URN of an instance always
+  carries the class name of the non-abstract definition to which the instance
+  conforms, never that of a definition which it extends.
+- base - *String* *optional*. What this custom structure definition extends:
+  either an SDMx base type, `Maintainable` or `ItemScheme`, or the URN of an
+  abstract custom structure definition. Instances are always maintainable
+  artefacts (`agencyID`, `id`, `version` and `name` as a minimum), so the field
+  is omitted when it holds its default of `Maintainable`.
+    - Where the base is a URN, only an abstract definition (`isAbstract` set to
+      `true`) may be referenced. The extending definition may itself be
+      abstract, so that chains of any depth may be built, but the chain must be
+      acyclic and ends at a definition whose base is `Maintainable` or
+      `ItemScheme`. That SDMx base type is the base type of every definition in
+      the chain, and determines the URN package of their instances (`custom` or
+      `customscheme`).
+    - The extending definition inherits every property, mutually exclusive set
+      and custom type of the definition it extends, and of those which that
+      definition in turn extends. Extension is additive only: the extending
+      definition must not declare a property or a custom type with an
+      identifier which it inherits, and must not name an inherited property as a
+      member of a mutually exclusive set. Its own properties and custom types
+      may use inherited custom types, and its indirect reference properties may
+      name an inherited property as their context.
+    - The URN names an explicit version; late binding (e.g. `1.0+.0`) is not
+      permitted. The content of the extended definition is part of the content
+      model of this one, so the class which this definition describes must not
+      change without a change to the version of this definition. To take up a
+      new version of the definition it extends, a definition is itself given a
+      new version.
+    - If the SDMx base type is `ItemScheme`, the definition must have an `items`
+      property whose representation is a `customType` extending `Nameable`; that
+      property plays the item role and instances report their items in the
+      `items` field. The property may be inherited from an extended definition,
+      and an abstract definition may leave it to be declared by the definitions
+      which extend it.
+- isAbstract - *Boolean* *optional*. If `true`, the custom structure definition
+  is abstract. An abstract definition can not have instances: no
+  *[customStructure](#customstructure)* may reference it as its
+  `customStructureDefinition`, and no instance schema is generated for it. It
+  exists to be extended by other definitions, which reference it as their
+  `base`. An abstract definition is in every other respect a normal custom
+  structure definition; in particular it has an `sdmxClassName` and a `base`.
+  The field is omitted when it holds its default of `false`.
 - properties - *Array* *optional* of *[property](#property)* objects. The
   properties of instances of the custom structure definition.
 - mutuallyExclusive - *Array* *optional* of
@@ -3056,7 +3100,8 @@ In addition, `customStructureDefinition` has the following properties:
   declared properties which are mutually exclusive.
 - customTypes - *Array* *optional* of *[customType](#customtype)* objects.
   Reusable complex types which are local to this custom structure definition,
-  and which may be used as the representation of properties.
+  and which may be used as the representation of properties. They are also
+  available to every custom structure definition which extends this one.
 
 **Example**
 
@@ -3123,7 +3168,9 @@ instances.
 - id - *String*. Identifier of the property. Because property identifiers are
   used to create field names in instances, they must be compliant with the
   NCName type. Property identifiers must be unique within their containing
-  custom structure definition or custom type. The identifiers `id`, `name`,
+  custom structure definition or custom type, including the properties which a
+  custom structure definition inherits from a definition it extends. The
+  identifiers `id`, `name`,
   `names`, `description`, `descriptions` (the base fields supplied implicitly by
   the extension base), `items` (the items property of item scheme based custom
   structures) and `customStructureDefinition` (the mandatory reference of every
@@ -3157,7 +3204,8 @@ by its identifier and cardinality alone:
   of such a property are reported one per language, as localised values.
 - customType - *String* *optional*. The identifier of a
   *[customType](#customtype)* defined in the same custom structure definition,
-  which is the representation of this property. A custom type may reference
+  or inherited from a definition which it extends, which is the representation
+  of this property. A custom type may reference
   itself or its containing type, allowing recursive structures (e.g. an explicit
   hierarchy of items).
 - reference - *Array* *optional* of *string*s. Describes a reference property;
@@ -3170,7 +3218,9 @@ by its identifier and cardinality alone:
   `["customscheme.oecd.Glossary"]` for a definition which extends `ItemScheme`).
   A qualified class identifies the custom structure definition by its
   maintenance agency and class name, independently of its version, and may be
-  this definition or one maintained by any agency.
+  this definition or one maintained by any agency. If the class is that of an
+  abstract custom structure definition, the property may reference an instance
+  of any definition which extends it, directly or transitively.
 - indirectReference - *Object* *optional*. Describes a string property which
   holds the identifier of an object that is resolved against the context
   established by another reference property of the instance (e.g. a dimension
@@ -3182,11 +3232,15 @@ by its identifier and cardinality alone:
       qualified by the URN package of the instances (e.g.
       `custom.imf.PivotTableRow`). A qualified class may be that of the instances
       themselves or of an identifiable custom type within them; which of the two
-      is determined by the custom structure definition which declares it.
+      is determined by the custom structure definition which declares it. If
+      the class is that of a custom type declared in an abstract custom
+      structure definition (e.g. `custom.imf.Axis`), the object may be of that
+      type within an instance of any definition which inherits it.
     - context - *String*. The identifier of the reference property which
       establishes the resolution context. This may be a sibling property, or,
       from within a custom type, a property defined at the root level of the
-      custom structure definition.
+      custom structure definition, in either case including a property
+      inherited from an extended definition.
 
 #### mutuallyExclusive
 
@@ -3195,7 +3249,9 @@ properties, by the identifiers of properties declared in the same containing
 *[customStructureDefinition](#customstructuredefinition)* or
 *[customType](#customtype)*. At most one member of the set may appear in an
 instance. Each property may be named at most once in a set, and a container may
-declare several such sets.
+declare several such sets. Properties which a custom structure definition
+inherits from a definition it extends can not be members, as that would restrict
+the inherited content model.
 
 **Example**
 
@@ -3215,7 +3271,8 @@ must not redefine or restrict inherited ones, and extension chains must be
 acyclic.
 
 - id - *String*. Identifier of the custom type, which must be unique within the
-  custom structure definition.
+  custom structure definition, including the custom types which the definition
+  inherits from a definition it extends.
 - name - *String* *optional*. A human-readable (best-language-match) name
   documenting the custom type.
 - names - *Object* *optional*. A list of human-readable localised names (see
@@ -3234,14 +3291,31 @@ acyclic.
   type; it is only available at the level of the custom structure definition
   itself.
 - extendsType - *String* *optional*. References, by identifier, another custom
-  type defined in the same custom structure definition which this custom type
-  extends. It must not be used together with `extends`.
+  type which this custom type extends, defined in the same custom structure
+  definition or inherited from a definition which it extends. It must not be
+  used together with `extends`.
 - sdmxClassName - *String* *optional*. The class name used for the automatic
   generation of URNs of objects of this type within an instance (e.g.
   `PivotTableRow`). It is required when the custom type extends, directly or
   transitively, `Identifiable` or `Nameable`, and must not be used for purely
   annotatable types. Each type in an extension chain must declare its own, unique
-  class name so that generated URNs remain unique.
+  class name so that generated URNs remain unique. For a custom type declared in
+  a non-abstract custom structure definition, the class name is used in
+  generated URNs as it stands (e.g. `custom.imf.PivotTableRow`). A custom type
+  declared in an abstract custom structure definition is inherited by every
+  definition which extends that definition, so its class name alone would not
+  make the generated URNs unique: within instances of a non-abstract definition,
+  the class of objects of an inherited custom type is the class name of that
+  definition followed by the class name of the custom type, in the URN package
+  of that definition (e.g. a custom type with the class name `Axis`, inherited
+  by a definition with the class name `Chart` maintained by IMF, gives
+  `custom.imf.ChartAxis`). The maintenance agency of the non-abstract definition
+  is responsible for ensuring that a class name derived in this way is not
+  otherwise used by a definition which it maintains. The class name qualified by
+  the package of the abstract definition which declares the type (e.g.
+  `custom.imf.Axis`) is never the class of a URN; it identifies the objects of
+  that type collectively, across the instances of every definition which
+  inherits the type.
 - properties - *Array* *optional* of *[property](#property)* objects. The
   properties of the custom type.
 - mutuallyExclusive - *Array* *optional* of
@@ -3269,14 +3343,17 @@ In addition, `customStructure` has the following properties:
 - customStructureDefinition - *String*. Urn reference to the custom structure
   definition to which this instance conforms. Because the reference includes the
   version of the definition, instances conforming to different versions of the
-  same definition may coexist in one message.
+  same definition may coexist in one message. The definition is never an
+  abstract one: an instance of a definition which extends an abstract
+  definition references the extending definition.
 - isPartial - *Boolean* *optional*. If `true`, indicates that only the relevant
   portion of the custom structure is being communicated. It applies only where
   the custom structure definition has a `base` of `ItemScheme`, in which case the
   items are reported in the `items` field. See
   *[Common properties of SDMX artefacts of base type "ItemScheme"](#common-properties-of-sdmx-artefacts-of-base-type-itemscheme)*.
 - *[Declared property]* - The properties declared by the custom structure
-  definition, each reported under its own identifier. A property whose
+  definition, and those it inherits from the definitions it extends, each
+  reported under its own identifier. A property whose
   `maxOccurs` is `1` reports its value directly; any other property reports its
   values in an array. A value is one of:
     - a *String*, for a value property (its lexical form, so a numeric or boolean

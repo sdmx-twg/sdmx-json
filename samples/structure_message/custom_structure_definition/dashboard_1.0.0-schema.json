@@ -37,7 +37,7 @@
 			"unevaluatedProperties":false
 		},
 		"GlossaryReferenceType":{
-			"description":"Generated from the target class customscheme.imf.Glossary of the 'glossary' property: a reference to an instance of another custom structure definition narrows CustomStructureInstanceReferenceType by a pattern to the target class. The class is all that is needed to write the pattern, so the referenced definition does not have to be resolved; its version does not take part.",
+			"description":"Generated from the target class customscheme.imf.Glossary of the 'glossary' property: a reference to an instance of another custom structure definition narrows CustomStructureInstanceReferenceType by a pattern to the target class. The class is all that is needed to write the pattern, and the version of the referenced definition does not take part; the definition is resolved only to establish that it is not abstract, as a reference to the class of an abstract definition is not narrowed.",
 			"allOf":[
 				{
 					"$ref":"https://json.sdmx.org/2.2/sdmx-json-structure-schema.json#/$defs/CustomStructureInstanceReferenceType"
