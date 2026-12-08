@@ -307,12 +307,20 @@
 					}
 				},
 				"customStructures":{
-					"description":"customStructures contains a collection of instances of custom structure definitions. Each instance carries a mandatory reference, by URN, to the custom structure definition to which it conforms. Instances are validated against dynamically generated schemas derived from their custom structure definitions, according to the schema generation rules. Because the reference includes the version of the definition, instances conforming to different versions of the same definition may coexist in one message.",
-					"type":"array",
-					"minItems":1,
-					"items":{
-						"$ref":"#/$defs/CustomStructureInstanceType",
-						"description":"customStructure provides the details of an instance of a custom structure definition."
+					"description":"customStructures contains the instances of custom structure definitions, grouped by their class. Each field is named by the class of the instances it holds, qualified by the URN package of the instances (e.g. custom.imf.PivotTable, or customscheme.imf.Glossary for a custom structure definition which extends ItemScheme), and holds an array of the instances of that class. As for the standard SDMX artefacts, where the name of the field gives the type of the artefacts it holds, the class of a custom structure, the agency which maintains its definition, and whether it is an item scheme, can therefore be read from the message without resolving the custom structure definition. Each instance carries a mandatory reference, by URN, to the custom structure definition to which it conforms, which must be a definition of the class under which the instance is reported. Instances are validated against dynamically generated schemas derived from their custom structure definitions, according to the schema generation rules. Because the reference includes the version of the definition, instances conforming to different versions of the same definition may coexist in one message, under the same class.",
+					"type":"object",
+					"minProperties":1,
+					"propertyNames":{
+						"$ref":"#/$defs/CustomClassType"
+					},
+					"additionalProperties":{
+						"description":"The instances of one class of custom structure.",
+						"type":"array",
+						"minItems":1,
+						"items":{
+							"$ref":"#/$defs/CustomStructureInstanceType",
+							"description":"customStructure provides the details of an instance of a custom structure definition."
+						}
 					}
 				},
 				"customTypeSchemes":{
@@ -1934,6 +1942,11 @@
 					"description":"Semantic version format: is a simple type for validating semantic version in the format major.minor.patch[-extension]."
 				}
 			]
+		},
+		"SemanticVersionType":{
+			"description":"SemanticVersionType is a type for a semantic version in the format major.minor.patch[-extension]. It is used where the legacy version format is not permitted.",
+			"type":"string",
+			"pattern":"^(0|[1-9]\\d*)(\\.(0|[1-9]\\d*)){2}(-(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*))(\\.(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*)))*)?$"
 		},
 		"AgencySchemeType":{
 			"description":"AgencySchemeType defines a specific type of organisation scheme which contains only maintenance agencies. The agency scheme maintained by a particular maintenance agency is always provided a fixed identifier and is never versioned. Therefore, agencies can be added or removed without have to version the scheme. Agencies schemes have no hierarchy, meaning that no agency may define a relationship with another agency in the scheme. In fact, the actual parent agency for an agency in a scheme is the agency which defines the scheme.",
@@ -4001,6 +4014,10 @@
 				},
 				{
 					"properties":{
+						"version":{
+							"$ref":"#/$defs/SemanticVersionType",
+							"description":"The version of a custom structure definition is mandatory and is a semantic version (major.minor.patch[-extension]); the legacy version format is not permitted. A custom structure definition describes a class, on which its instances, and the definitions which extend it, depend. Semantic versioning gives them the stability which that requires: a stable version does not change, and the version number of a new version states whether the change is backwards compatible. Instances of a custom structure definition are not restricted in this way, and may use either the legacy or the semantic version format."
+						},
 						"sdmxClassName":{
 							"$ref":"#/$defs/ClassNameType",
 							"description":"The class name used in the URN of instances of this custom structure definition (e.g. PivotTable). It is decoupled from the identifier of the definition; the maintenance agency is responsible for ensuring that the same class name is not used by two different custom structure definitions which it maintains. An abstract definition has a class name even though it has no instances: the class identifies the definition and every definition which extends it, so that a system can address them collectively (e.g. to retrieve the instances of all definitions which extend it, or as the target class of a reference). The URN of an instance always carries the class name of the non-abstract definition to which the instance conforms, never that of a definition which it extends."
@@ -4039,7 +4056,10 @@
 								"description":"customType defines a reusable complex type which is local to this custom structure definition, and which may be used as the representation of properties. It is also available to every custom structure definition which extends this one."
 							}
 						}
-					}
+					},
+					"required":[
+						"version"
+					]
 				}
 			],
 			"$ref":"#/$defs/specificationExtensions",
@@ -4167,7 +4187,7 @@
 			"properties":{
 				"targetClass":{
 					"$ref":"#/$defs/ReferenceTargetClassType",
-					"description":"The class of the object identified by the property value. The class is either a class of the SDMX Information Model (e.g. Dimension, Code), or the class of an object within instances of a custom structure definition qualified by the URN package of the instances (e.g. custom.imf.PivotTableRow, customscheme.oecd.GlossaryTerm). A qualified class may be that of the instances themselves or of an identifiable custom type within them; which of the two is determined by the custom structure definition which declares the class. If the class is that of a custom type declared in an abstract custom structure definition (e.g. custom.imf.Axis), the object may be of that type within an instance of any definition which inherits it."
+					"description":"The class of the object identified by the property value. The class is either a class of the SDMX Information Model (e.g. Dimension, Code), or the class of an object within instances of a custom structure definition qualified by the URN package of the instances (e.g. custom.imf.PivotTableRow, customscheme.oecd.GlossaryTerm). A qualified class may be that of the instances themselves or of an identifiable custom type within them; which of the two is determined by the custom structure definition which declares the class."
 				},
 				"context":{
 					"$ref":"#/$defs/NCNameIDType",
@@ -4221,7 +4241,7 @@
 				},
 				"sdmxClassName":{
 					"$ref":"#/$defs/ClassNameType",
-					"description":"The class name used for the automatic generation of URNs of objects of this type within an instance (e.g. PivotTableRow). It is required when the custom type extends, directly or transitively, Identifiable or Nameable, and must not be used for purely annotatable types. Each type in an extension chain must declare its own, unique class name so that generated URNs remain unique. For a custom type declared in a non-abstract custom structure definition, the class name is used in generated URNs as it stands (e.g. custom.imf.PivotTableRow). A custom type declared in an abstract custom structure definition is inherited by every definition which extends that definition, so its class name alone would not make the generated URNs unique: within instances of a non-abstract definition, the class of objects of an inherited custom type is the class name of that non-abstract definition followed by the class name of the custom type, in the URN package of that definition (e.g. a custom type with the class name Axis, inherited by a definition with the class name Chart maintained by IMF, gives custom.imf.ChartAxis). The maintenance agency of the non-abstract definition is responsible for ensuring that a class name derived in this way is not otherwise used by a definition which it maintains. The class name of the custom type qualified by the package of the abstract definition which declares it (e.g. custom.imf.Axis) is never the class of a URN; like the class name of the abstract definition, it identifies the objects of that type collectively, across the instances of every definition which inherits the type."
+					"description":"The class name from which the URNs of objects of this type within an instance are generated (e.g. Row). It is required when the custom type extends, directly or transitively, Identifiable or Nameable, and must not be used for purely annotatable types. The class name need only be unique within the custom structure definition, including the custom types which the definition inherits, and each type in an extension chain must declare its own. It is not used in a URN as it stands: the class of the objects is the class name of the custom structure definition to which the instance conforms followed by the class name of the custom type, in the URN package of that definition (e.g. a custom type with the class name Row, in a definition with the class name PivotTable maintained by IMF, gives custom.imf.PivotTableRow). Two definitions may therefore each declare a custom type with the same class name, and a custom type which is inherited from an abstract definition by several definitions has a different class in the instances of each, so that generated URNs are always unique. The maintenance agency of the definition is responsible for ensuring that a class derived in this way is not the same as the class of another definition which it maintains."
 				},
 				"properties":{
 					"type":"array",
@@ -6556,9 +6576,9 @@
 			"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=([A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*):([A-Za-z0-9_@$-]+)\\((((0|[1-9]\\d*)(\\.(0|[1-9]\\d*))?)|((0|[1-9]\\d*)(\\.(0|[1-9]\\d*)){2}(-(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*))(\\.(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*)))*)?)|(((0|[1-9]\\d*)\\+\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*))|((0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\+\\.(0|[1-9]\\d*))|((0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\+)))\\)$"
 		},
 		"CustomStructureDefinitionUrnType":{
-			"description":"CustomStructureDefinitionUrnType is the URN of a custom structure definition. Unlike CustomStructureDefinitionReferenceType it identifies one explicit version of the definition, and does not allow a wildcarded (late bound) version.",
+			"description":"CustomStructureDefinitionUrnType is the URN of a custom structure definition. Unlike CustomStructureDefinitionReferenceType it identifies one explicit version of the definition, and does not allow a wildcarded (late bound) version. A custom structure definition is always semantically versioned, so the legacy version format is not permitted either.",
 			"type":"string",
-			"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=([A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*):([A-Za-z0-9_@$-]+)\\((((0|[1-9]\\d*)(\\.(0|[1-9]\\d*))?)|((0|[1-9]\\d*)(\\.(0|[1-9]\\d*)){2}(-(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*))(\\.(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*)))*)?))\\)$"
+			"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=([A-Za-z][A-Za-z0-9_-]*(\\.[A-Za-z][A-Za-z0-9_-]*)*):([A-Za-z0-9_@$-]+)\\((((0|[1-9]\\d*)(\\.(0|[1-9]\\d*)){2}(-(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*))(\\.(([A-Za-z-]|([A-Za-z-][A-Za-z0-9-]+)|([A-Za-z0-9-]+[A-Za-z-][A-Za-z0-9-]*))|(0|[1-9][0-9]*)))*)?))\\)$"
 		},
 		"CustomStructureInstanceReferenceType":{
 			"description":"CustomStructureInstanceReferenceType is a type for referencing an instance of a custom structure definition. It consists of a URN whose package is 'custom', or 'customscheme' if the custom structure definition extends ItemScheme, followed by the period separated agency identifier(s) of the agency which maintains the custom structure definition, in lower case, and whose class is the class name of that definition (e.g. urn:sdmx:org.sdmx.infomodel.custom.imf.PivotTable=OECD:POP_SEX_AGE(1.0.0), urn:sdmx:org.sdmx.infomodel.customscheme.oecd.Glossary=ECB:STAT_GLOSSARY(1.0.0)). The item scheme differentiator is the root token of the package so that it can not be mistaken for an agency identifier, and the version of the definition to which an instance conforms is carried by the reference to its definition, not by the URN class. Dynamically generated schemas restrict this type to the class and agency of a specific custom structure definition.",

@@ -55,9 +55,9 @@
 						"names": {
 							"en": "Axis"
 						},
-						"description": "An axis of a visualisation, bound to a dimension of the dataflow. Custom types of an abstract definition are inherited along with its properties, and may be used and extended by the definitions which extend it. The class name Axis is not used in a URN as it stands: within instances of a definition which inherits this type it is prefixed with the class name of that definition, so an axis of a Chart has the URN class custom.imf.ChartAxis. The class custom.imf.Axis identifies the axes of every kind of visualisation collectively.",
+						"description": "An axis of a visualisation, bound to a dimension of the dataflow. Custom types of an abstract definition are inherited along with its properties, and may be used and extended by the definitions which extend it. As for every custom type, the URN class of an axis is the class name of the definition of the instance followed by the class name of the type, so an axis of a Chart has the URN class custom.imf.ChartAxis.",
 						"descriptions": {
-							"en": "An axis of a visualisation, bound to a dimension of the dataflow. Custom types of an abstract definition are inherited along with its properties, and may be used and extended by the definitions which extend it. The class name Axis is not used in a URN as it stands: within instances of a definition which inherits this type it is prefixed with the class name of that definition, so an axis of a Chart has the URN class custom.imf.ChartAxis. The class custom.imf.Axis identifies the axes of every kind of visualisation collectively."
+							"en": "An axis of a visualisation, bound to a dimension of the dataflow. Custom types of an abstract definition are inherited along with its properties, and may be used and extended by the definitions which extend it. As for every custom type, the URN class of an axis is the class name of the definition of the instance followed by the class name of the type, so an axis of a Chart has the URN class custom.imf.ChartAxis."
 						},
 						"extends": "Identifiable",
 						"sdmxClassName": "Axis",

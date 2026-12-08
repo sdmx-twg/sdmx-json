@@ -9,7 +9,8 @@ SDMX-JSON structure schema cannot describe them.
 What the official schema does describe is the *definition* itself
 (`data/customStructureDefinitions`, validated by `CustomStructureDefinitionType`)
 and the parts of an *instance* that every SDMX artefact has
-(`data/customStructures`, validated by `CustomStructureInstanceType`): `id`,
+(`data/customStructures`, where the instances are grouped in one array per class
+and validated by `CustomStructureInstanceType`): `id`,
 `agencyID`, `version`, `name`, `links`, and the mandatory
 `customStructureDefinition` field that says which definition the instance
 follows. `CustomStructureInstanceType` is deliberately **open** — it does not set
@@ -53,8 +54,8 @@ Long descriptions are trimmed from the fragments to keep them readable.
 ## 1. What the generated schema validates
 
 Generate **one schema per version of each non-abstract CSD**, and have it
-validate **one instance object** — a single member of the message's
-`data/customStructures` array — not a whole message. A CSD which sets
+validate **one instance object** — a single member of one of the arrays in the
+message's `data/customStructures` object — not a whole message. A CSD which sets
 `isAbstract` to `true` has no instances, so no schema is generated for it; its
 content reaches a schema only through the definitions which extend it (see
 *Abstract definitions and extension* in section 2). Combining the instance schemas into a message-level schema is a
@@ -175,13 +176,22 @@ the samples is `visualisation_csd.json`, which is abstract, and
         { "id": "series", "minOccurs": 0, "customType": "SeriesType" }
     ],
     "customTypes": [
-        { "id": "SeriesType", "extendsType": "AxisType", "sdmxClassName": "ChartSeries", "properties": [ "…" ] }
+        { "id": "SeriesType", "extendsType": "AxisType", "sdmxClassName": "Series", "properties": [ "…" ] }
     ]
 }
 ```
 
 The rules the definitions themselves must follow are:
 
+- **A definition is semantically versioned.** The `version` of a CSD is
+  mandatory and must be a semantic version (`1.0.0`, or `1.0.0-draft`); the
+  legacy two part format (`1.0`) is rejected by the standard schema, in the
+  `version` field and in a `base` reference. A legacy version
+  is fully mutable, and a definition is a class on which its instances, their
+  generated schema and the definitions extending it all depend, so it has to be
+  able to promise that a version does not change. The instances are not
+  restricted: a custom structure instance is ordinary metadata and may use a
+  two part or a three part version.
 - **Only an abstract definition may be a base**, and a definition has one base.
   The extending definition may itself be abstract, so chains can be of any
   depth, but they must be acyclic. A non-abstract definition is therefore always
@@ -200,25 +210,11 @@ The rules the definitions themselves must follow are:
   `custom.imf.Visualisation` maintained by an agency, say, and get back charts
   and any other kind of visualisation. It is also a valid reference target (see
   section 5b).
-- **An inherited identifiable custom type takes a class per extending
-  definition.** `AxisType` is declared once, in the abstract definition, with
-  the class name `Axis`, but it is inherited by every definition extending
-  `VISUALISATION`. If its objects all took the URN class `custom.imf.Axis`, an
-  axis `X` of a chart `OECD:POP(1.0.0)` and an axis `X` of a map
-  `OECD:POP(1.0.0)` — two different instances, of two different classes — would
-  have the same URN. So within instances of a non-abstract definition, the class
-  of an inherited custom type is **the class name of that definition followed by
-  the class name of the type**, in that definition's own package:
-  `custom.imf.ChartAxis` for the axes of a chart, `custom.imf.MapAxis` for those
-  of a map. Nothing is declared for this; the name is derived, so every system
-  arrives at the same URN. The agency of the extending definition is responsible
-  for the derived name not clashing with another class it maintains. A custom
-  type which the extending definition declares itself keeps its declared class
-  name — `SeriesType` is `custom.imf.ChartSeries` — and `custom.imf.Axis`, like
-  `custom.imf.Visualisation`, appears in no URN but names the axes of every kind
-  of visualisation collectively, for example as the `targetClass` of an indirect
-  reference. As these URNs are derived and not reported (section 6), the rule
-  has no effect on the generated schema.
+- **Inherited custom types need no special treatment for their URNs.** The URN
+  class of a nested object is always the class name of the definition of the
+  instance followed by the class name of its custom type (section 6), so an
+  axis is a `custom.imf.ChartAxis` in a chart and would be a
+  `custom.imf.MapAxis` in a map, although `AxisType` is declared only once.
 - **Extension is additive only**, as it is for custom types. An extending
   definition must not declare a property or custom type whose identifier it
   inherits, and its `mutuallyExclusive` sets may only name properties which it
@@ -616,10 +612,18 @@ members you need one clause per pair, since `required` means *all of*. A set of
   ```
 
   and not `"urn": "urn:sdmx:org.sdmx.infomodel.custom.imf.PivotTableRow=OECD:POP_SEX_AGE(1.0.0).AGE_COL"`,
-  even though that is the URN the object has. (For an object of a custom type
-  inherited from an abstract definition the class in that URN is derived; see
-  *Abstract definitions and extension* in section 2.) The instance itself, being
-  maintainable, may still carry its own URN in `links` in the usual way.
+  even though that is the URN the object has. The class in that URN is **the
+  class name of the definition followed by the class name of the custom type**,
+  in the package of the definition: `RowColType` declares the class name `Row`
+  in a definition whose class name is `PivotTable`. The URN of a nested object
+  does not otherwise say which class of instance it is in, so without the prefix
+  a `Row` of a pivot table `OECD:POP(1.0.0)` and a `Row` of some other custom
+  structure `OECD:POP(1.0.0)` would have the same URN. With it, the class name
+  of a custom type only has to be unique within its own definition, and the
+  agency is responsible for a derived class not being the same as the class of
+  another definition it maintains. This derived, package qualified class is also
+  what a `targetClass` names (`custom.imf.PivotTableRow`). The instance itself,
+  being maintainable, may still carry its own URN in `links` in the usual way.
 - **Ordering.** JSON object members are unordered, and property order in a CSD
   carries no meaning in JSON.
 - **Uniqueness of ids** among sibling identifiable objects, and **resolution** of
@@ -645,37 +649,65 @@ It has two parts, combined with `allOf` so that both apply to the same message:
 { "$ref": "https://json.sdmx.org/2.2/sdmx-json-structure-schema.json" }
 ```
 
-**Part two** navigates to `data` → `customStructures` → `items` and adds one
-`if`/`then` per known, non-abstract CSD (an abstract definition has no instances
-and no generated schema, so it contributes nothing):
+**Part two** navigates to `data` → `customStructures`, where the instances are
+grouped in one array per class, and adds one entry per known class. The entry is
+named by the class qualified by its URN package, which is derived from the CSD:
+`custom`, or `customscheme` when the base is `ItemScheme`, then the agency of
+the CSD in lower case, then its `sdmxClassName`. An abstract definition has no
+instances and no generated schema, so it contributes nothing.
 
 ```json
-{
-    "if": {
+"custom.imf.PivotTable": {
+    "items": {
         "properties": {
             "customStructureDefinition": {
-                "const": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)"
+                "pattern": "^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=IMF:PIVOT_TABLE\\("
             }
         },
-        "required": ["customStructureDefinition"]
-    },
-    "then": { "$ref": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)" }
+        "allOf": [
+            {
+                "if": {
+                    "properties": {
+                        "customStructureDefinition": {
+                            "const": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)"
+                        }
+                    },
+                    "required": ["customStructureDefinition"]
+                },
+                "then": { "$ref": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)" }
+            }
+        ]
+    }
 }
 ```
 
-Five points are worth understanding before you write your own:
+Each entry does two things. The `pattern` requires every instance reported
+under the class to reference some version of the definition of that class, so
+that an instance filed under the wrong class is rejected. The `allOf` then holds
+one `if`/`then` per known version of that definition, which routes the instance
+to the generated schema of the version it references.
+
+Six points are worth understanding before you write your own:
+
+- **The class is in the message, the version is in the instance.** The name of
+  the field says what kind of structure an instance is — it is the JSON
+  counterpart of the element name in SDMX-ML, and of `codelists` or `dataflows`
+  for the standard artefacts — but it is independent of the version of the
+  definition. The `customStructureDefinition` of the instance is still what
+  selects the schema.
 
 - **The conditionals are combined with `allOf`, not `oneOf`.** Each is evaluated
   independently, and an `if` that does not match simply contributes nothing.
   `oneOf` would require exactly one branch to succeed, which breaks the moment a
-  message contains instances of two different CSDs — each instance would fail the
-  branch belonging to the other one.
+  message contains instances of two different versions of a CSD — each instance
+  would fail the branch belonging to the other one.
 - **`"required": ["customStructureDefinition"]` inside the `if` is essential.**
   JSON Schema's `properties` says nothing about fields that are absent, so
   without it an instance with no definition reference would satisfy the `const`
   vacuously and match *every* branch at once.
-- **Unknown definitions are allowed through.** An instance referencing a CSD you
-  do not hold matches no `if`, so only part one applies to it. This is the lax
+- **Unknown definitions are allowed through.** An instance under a class you do
+  not know has no entry, and an instance referencing a version you do not hold
+  matches no `if`, so only part one applies to it. This is the lax
   behaviour, and it is a feature: you do not need every agency's CSDs to process a message.
 - **The `const` and the `$ref` are the same string.** Because a generated schema
   is identified by the URN of the CSD it came from, the value you match on is the

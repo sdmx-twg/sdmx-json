@@ -248,7 +248,9 @@ on links.
   *customTypeScheme*, *vtlMappingScheme*,
   *namePersonalisationScheme*, *rulesetScheme*, *transformationScheme* and
   *userDefinedOperatorScheme*. Each of the corresponding object properties is
-  allowed at maximum one time. Contains the requested structural information
+  allowed at maximum one time. The exception is `customStructures`, which is an
+  object holding one such array per class of custom structure (see
+  *[customStructure](#customstructure)*). Contains the requested structural information
   according to the definition of this artefact. For more information, please
   see:
     - *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*
@@ -3041,6 +3043,14 @@ See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
 
 In addition, `customStructureDefinition` has the following properties:
 
+- version - *String*. Unlike the `version` of the other SDMX artefacts, the
+  version of a custom structure definition is mandatory and must be a semantic
+  version (e.g. `1.0.0` or `1.0.0-draft`); a legacy version with two version
+  parts is not permitted. A custom structure definition describes a class, on
+  which its instances, and the definitions which extend it, depend, and semantic
+  versioning gives them the stability which that requires. A
+  *[customStructure](#customstructure)* is not restricted in this way, and may
+  use either version format.
 - sdmxClassName - *String*. The class name used in the URN of instances of this
   custom structure definition (e.g. `PivotTable`). It is decoupled from the
   identifier of the definition; the maintenance agency is responsible for
@@ -3135,7 +3145,7 @@ In addition, `customStructureDefinition` has the following properties:
                 "id": "RowColType",
                 "name": "Row or Column",
                 "extends": "Nameable",
-                "sdmxClassName": "PivotTableRow",
+                "sdmxClassName": "Row",
                 "properties": [
                     {
                         "id": "level",
@@ -3232,10 +3242,7 @@ by its identifier and cardinality alone:
       qualified by the URN package of the instances (e.g.
       `custom.imf.PivotTableRow`). A qualified class may be that of the instances
       themselves or of an identifiable custom type within them; which of the two
-      is determined by the custom structure definition which declares it. If
-      the class is that of a custom type declared in an abstract custom
-      structure definition (e.g. `custom.imf.Axis`), the object may be of that
-      type within an instance of any definition which inherits it.
+      is determined by the custom structure definition which declares it.
     - context - *String*. The identifier of the reference property which
       establishes the resolution context. This may be a sibling property, or,
       from within a custom type, a property defined at the root level of the
@@ -3294,28 +3301,24 @@ acyclic.
   type which this custom type extends, defined in the same custom structure
   definition or inherited from a definition which it extends. It must not be
   used together with `extends`.
-- sdmxClassName - *String* *optional*. The class name used for the automatic
-  generation of URNs of objects of this type within an instance (e.g.
-  `PivotTableRow`). It is required when the custom type extends, directly or
-  transitively, `Identifiable` or `Nameable`, and must not be used for purely
-  annotatable types. Each type in an extension chain must declare its own, unique
-  class name so that generated URNs remain unique. For a custom type declared in
-  a non-abstract custom structure definition, the class name is used in
-  generated URNs as it stands (e.g. `custom.imf.PivotTableRow`). A custom type
-  declared in an abstract custom structure definition is inherited by every
-  definition which extends that definition, so its class name alone would not
-  make the generated URNs unique: within instances of a non-abstract definition,
-  the class of objects of an inherited custom type is the class name of that
-  definition followed by the class name of the custom type, in the URN package
-  of that definition (e.g. a custom type with the class name `Axis`, inherited
-  by a definition with the class name `Chart` maintained by IMF, gives
-  `custom.imf.ChartAxis`). The maintenance agency of the non-abstract definition
-  is responsible for ensuring that a class name derived in this way is not
-  otherwise used by a definition which it maintains. The class name qualified by
-  the package of the abstract definition which declares the type (e.g.
-  `custom.imf.Axis`) is never the class of a URN; it identifies the objects of
-  that type collectively, across the instances of every definition which
-  inherits the type.
+- sdmxClassName - *String* *optional*. The class name from which the URNs of
+  objects of this type within an instance are generated (e.g. `Row`). It is
+  required when the custom type extends, directly or transitively,
+  `Identifiable` or `Nameable`, and must not be used for purely annotatable
+  types. The class name need only be unique within the custom structure
+  definition, including the custom types which the definition inherits, and each
+  type in an extension chain must declare its own. It is not used in a URN as it
+  stands: the class of the objects is the class name of the custom structure
+  definition to which the instance conforms followed by the class name of the
+  custom type, in the URN package of that definition (e.g. a custom type with
+  the class name `Row`, in a definition with the class name `PivotTable`
+  maintained by IMF, gives `custom.imf.PivotTableRow`). Two definitions may
+  therefore each declare a custom type with the same class name, and a custom
+  type which is inherited from an abstract definition by several definitions has
+  a different class in the instances of each, so that generated URNs are always
+  unique. The maintenance agency of the definition is responsible for ensuring
+  that a class derived in this way is not the same as the class of another
+  definition which it maintains.
 - properties - *Array* *optional* of *[property](#property)* objects. The
   properties of the custom type.
 - mutuallyExclusive - *Array* *optional* of
@@ -3335,6 +3338,33 @@ generated JSON schemas of the custom structure definitions it knows validates
 the instances in full. Instances of unknown custom structure definitions are
 therefore not rejected, and are caught by referential integrity checking
 instead.
+
+Unlike the other artefacts, which are reported in an array, the custom
+structures of a message are reported in the `customStructures` *object*, grouped
+by their class. Each field of that object is named by the class of the instances
+it holds, qualified by the URN package of the instances, and holds an *array* of
+the instances of that class:
+
+    ```json
+    "customStructures": {
+        "custom.imf.PivotTable": [
+            { "id": "POP_SEX_AGE", "agencyID": "OECD", "version": "1.0.0", "…": "…" }
+        ],
+        "customscheme.imf.Glossary": [
+            { "id": "STAT_GLOSSARY", "agencyID": "ECB", "version": "1.0.0", "…": "…" }
+        ]
+    }
+    ```
+
+The name of the field plays the role which `codelists` or `dataflows` plays for
+the standard artefacts: it gives the type of what the array holds. The class of
+a custom structure (`PivotTable`), the agency which maintains its definition
+(`imf`), and whether it is an item scheme (`customscheme` in place of `custom`)
+can therefore be read from the message without resolving the custom structure
+definition, and they are what is needed to derive the URN of the instance. An
+instance must be reported under the class of the definition which it
+references. An instance of a definition which extends an abstract definition is
+reported under its own class, never under that of the abstract definition.
 
 See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
 

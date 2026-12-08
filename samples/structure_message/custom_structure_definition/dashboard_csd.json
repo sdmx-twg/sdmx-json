@@ -59,7 +59,7 @@
 							"en": "One panel of the dashboard, presenting a single pivot table."
 						},
 						"extends": "Nameable",
-						"sdmxClassName": "DashboardPanel",
+						"sdmxClassName": "Panel",
 						"properties": [
 							{
 								"id": "table",
@@ -71,7 +71,7 @@
 							},
 							{
 								"id": "pinnedRow",
-								"description": "The identifier of the row of the referenced pivot table to pin at the top of the panel. An indirect reference whose target class names an object within instances of a custom structure definition: PivotTableRow is a custom type of the IMF PIVOT_TABLE definition, so the identifier is resolved against the pivot table referenced by the sibling 'table' property.",
+								"description": "The identifier of the row of the referenced pivot table to pin at the top of the panel. An indirect reference whose target class names an object within instances of a custom structure definition: PivotTableRow is the class of the rows of the IMF PIVOT_TABLE definition (its class name, PivotTable, followed by that of the custom type, Row), so the identifier is resolved against the pivot table referenced by the sibling 'table' property.",
 								"minOccurs": 0,
 								"maxOccurs": 1,
 								"indirectReference": {

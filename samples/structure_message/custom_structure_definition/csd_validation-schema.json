@@ -1,7 +1,7 @@
 {
 	"$id":"urn:example:sdmx:csd-validation-set",
 	"$schema":"https://json-schema.org/draft/2019-09/schema",
-	"description":"Validation set: a dynamically composed wrapper schema which validates messages containing both normal SDMX structures and instances of the custom structure definitions known to this system. It applies the SDMX-JSON structure schema to the message as a whole and, in addition, the dynamically generated schema of each known custom structure definition to the members of 'data/customStructures' which reference it. Each generated schema is referenced by the URN of the custom structure definition it was generated from, which is also the value the conditional matches on. The $id of this wrapper is arbitrary and local to the system which composed it; the urn:example namespace of RFC 6963 is used here because this is a sample. One conditional per known, non-abstract CSD version (an abstract CSD such as IMF:VISUALISATION has no instances and so no generated schema); instances of unknown CSDs are validated by the SDMX-JSON structure schema only (maintainable parts and reference to the definition) and are caught by referential integrity checking.",
+	"description":"Validation set: a dynamically composed wrapper schema which validates messages containing both normal SDMX structures and instances of the custom structure definitions known to this system. It applies the SDMX-JSON structure schema to the message as a whole and, in addition, the dynamically generated schema of each known custom structure definition to the instances which reference it. The instances are found under 'data/customStructures', in the field named by their class; within that field every instance must reference a version of the definition of that class, and each known version is routed to its generated schema. Each generated schema is referenced by the URN of the custom structure definition it was generated from, which is also the value the conditional matches on. The $id of this wrapper is arbitrary and local to the system which composed it; the urn:example namespace of RFC 6963 is used here because this is a sample. One conditional per known, non-abstract CSD version (an abstract CSD such as IMF:VISUALISATION has no instances and so no generated schema); instances of unknown CSDs are validated by the SDMX-JSON structure schema only (maintainable parts and reference to the definition) and are caught by referential integrity checking.",
 	"allOf":[
 		{
 			"$ref":"https://json.sdmx.org/2.2/sdmx-json-structure-schema.json"
@@ -11,69 +11,111 @@
 				"data":{
 					"properties":{
 						"customStructures":{
-							"items":{
-								"allOf":[
-									{
-										"if":{
-											"properties":{
-												"customStructureDefinition":{
-													"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)"
-												}
-											},
-											"required":[
-												"customStructureDefinition"
-											]
+							"properties":{
+								"custom.imf.PivotTable":{
+									"items":{
+										"properties":{
+											"customStructureDefinition":{
+												"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=IMF:PIVOT_TABLE\\("
+											}
 										},
-										"then":{
-											"$ref":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)"
-										}
-									},
-									{
-										"if":{
-											"properties":{
-												"customStructureDefinition":{
-													"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:GLOSSARY(1.0.0)"
+										"allOf":[
+											{
+												"if":{
+													"properties":{
+														"customStructureDefinition":{
+															"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)"
+														}
+													},
+													"required":[
+														"customStructureDefinition"
+													]
+												},
+												"then":{
+													"$ref":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)"
 												}
-											},
-											"required":[
-												"customStructureDefinition"
-											]
-										},
-										"then":{
-											"$ref":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:GLOSSARY(1.0.0)"
-										}
-									},
-									{
-										"if":{
-											"properties":{
-												"customStructureDefinition":{
-													"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=OECD:DASHBOARD(1.0.0)"
-												}
-											},
-											"required":[
-												"customStructureDefinition"
-											]
-										},
-										"then":{
-											"$ref":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=OECD:DASHBOARD(1.0.0)"
-										}
-									},
-									{
-										"if":{
-											"properties":{
-												"customStructureDefinition":{
-													"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:CHART(1.0.0)"
-												}
-											},
-											"required":[
-												"customStructureDefinition"
-											]
-										},
-										"then":{
-											"$ref":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:CHART(1.0.0)"
-										}
+											}
+										]
 									}
-								]
+								},
+								"customscheme.imf.Glossary":{
+									"items":{
+										"properties":{
+											"customStructureDefinition":{
+												"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=IMF:GLOSSARY\\("
+											}
+										},
+										"allOf":[
+											{
+												"if":{
+													"properties":{
+														"customStructureDefinition":{
+															"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:GLOSSARY(1.0.0)"
+														}
+													},
+													"required":[
+														"customStructureDefinition"
+													]
+												},
+												"then":{
+													"$ref":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:GLOSSARY(1.0.0)"
+												}
+											}
+										]
+									}
+								},
+								"custom.oecd.Dashboard":{
+									"items":{
+										"properties":{
+											"customStructureDefinition":{
+												"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=OECD:DASHBOARD\\("
+											}
+										},
+										"allOf":[
+											{
+												"if":{
+													"properties":{
+														"customStructureDefinition":{
+															"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=OECD:DASHBOARD(1.0.0)"
+														}
+													},
+													"required":[
+														"customStructureDefinition"
+													]
+												},
+												"then":{
+													"$ref":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=OECD:DASHBOARD(1.0.0)"
+												}
+											}
+										]
+									}
+								},
+								"custom.imf.Chart":{
+									"items":{
+										"properties":{
+											"customStructureDefinition":{
+												"pattern":"^urn:sdmx:org\\.sdmx\\.infomodel\\.csd\\.CustomStructureDefinition=IMF:CHART\\("
+											}
+										},
+										"allOf":[
+											{
+												"if":{
+													"properties":{
+														"customStructureDefinition":{
+															"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:CHART(1.0.0)"
+														}
+													},
+													"required":[
+														"customStructureDefinition"
+													]
+												},
+												"then":{
+													"$ref":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:CHART(1.0.0)"
+												}
+											}
+										]
+									}
+								}
 							}
 						}
 					}

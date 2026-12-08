@@ -63,12 +63,12 @@
 						"names": {
 							"en": "Row or Column"
 						},
-						"description": "A row or column of the pivot table, bound to a dimension of the dataflow. As a nameable type, instances of this type have an id, a name, and a generated URN using the PivotTableRow class.",
+						"description": "A row or column of the pivot table, bound to a dimension of the dataflow. As a nameable type, instances of this type have an id, a name, and a generated URN whose class, PivotTableRow, is the class name of the definition followed by the class name of this type.",
 						"descriptions": {
-							"en": "A row or column of the pivot table, bound to a dimension of the dataflow. As a nameable type, instances of this type have an id, a name, and a generated URN using the PivotTableRow class."
+							"en": "A row or column of the pivot table, bound to a dimension of the dataflow. As a nameable type, instances of this type have an id, a name, and a generated URN whose class, PivotTableRow, is the class name of the definition followed by the class name of this type."
 						},
 						"extends": "Nameable",
-						"sdmxClassName": "PivotTableRow",
+						"sdmxClassName": "Row",
 						"properties": [
 							{
 								"id": "level",
@@ -123,7 +123,7 @@
 							"en": "A slice of the pivot table. Extends RowColType, inheriting its properties, and adds a fixed position. Declares its own class name so that generated URNs remain unique."
 						},
 						"extendsType": "RowColType",
-						"sdmxClassName": "PivotTableSlice",
+						"sdmxClassName": "Slice",
 						"properties": [
 							{
 								"id": "position",

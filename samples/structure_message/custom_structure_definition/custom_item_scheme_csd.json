@@ -61,7 +61,7 @@
 							"en": "A glossary term. Plays the Item role of the scheme and so must extend Nameable."
 						},
 						"extends": "Nameable",
-						"sdmxClassName": "GlossaryTerm",
+						"sdmxClassName": "Term",
 						"properties": [
 							{
 								"id": "definition",

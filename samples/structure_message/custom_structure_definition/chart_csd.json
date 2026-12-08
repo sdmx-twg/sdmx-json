@@ -69,7 +69,7 @@
 							"en": "The dimension whose values distinguish the series of the chart. Extends AxisType, a custom type inherited from the extended definition, and adds a colour palette."
 						},
 						"extendsType": "AxisType",
-						"sdmxClassName": "ChartSeries",
+						"sdmxClassName": "Series",
 						"properties": [
 							{
 								"id": "palette",

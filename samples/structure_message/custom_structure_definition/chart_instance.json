@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json.sdmx.org/2.2/sdmx-json-structure-schema.json",
-	"x-comment": "An instance of the IMF CHART(1.0.0) custom structure definition, maintained by OECD. CHART extends the abstract IMF VISUALISATION(1.0.0) definition: the instance references CHART, and reports the inherited properties (dataflow, axes) alongside those CHART declares. Validate against csd_validation-schema.json for full validation; validation against sdmx-json-structure-schema.json alone checks the maintainable parts and the reference to the definition only.",
+	"x-comment": "An instance of the IMF CHART(1.0.0) custom structure definition, maintained by OECD. CHART extends the abstract IMF VISUALISATION(1.0.0) definition: the instance references CHART, and reports the inherited properties (dataflow, axes) alongside those CHART declares. The instance is reported under the field named by its class, custom.imf.Chart. Validate against csd_validation-schema.json for full validation; validation against sdmx-json-structure-schema.json alone checks the maintainable parts and the reference to the definition only.",
 	"meta": {
 		"id": "IREF500009",
 		"test": false,
@@ -18,37 +18,39 @@
 		]
 	},
 	"data": {
-		"customStructures": [
-			{
-				"id": "POP_BY_AGE",
-				"version": "1.0.0",
-				"agencyID": "OECD",
-				"name": "Population by Age",
-				"names": {
-					"en": "Population by Age"
-				},
-				"description": "Bar chart of the OECD population dataflow: age on the horizontal axis, one series per sex.",
-				"descriptions": {
-					"en": "Bar chart of the OECD population dataflow: age on the horizontal axis, one series per sex."
-				},
-				"customStructureDefinition": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:CHART(1.0.0)",
-				"dataflow": "urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=OECD:POP(2.6.0)",
-				"axes": [
-					{
-						"id": "X",
-						"dimension": "AGE"
-					}
-				],
-				"chartType": "bar",
-				"measure": "OBS_VALUE",
-				"series": [
-					{
-						"id": "SEX_SERIES",
-						"dimension": "SEX",
-						"palette": "categorical"
-					}
-				]
-			}
-		]
+		"customStructures": {
+			"custom.imf.Chart": [
+				{
+					"id": "POP_BY_AGE",
+					"version": "1.0.0",
+					"agencyID": "OECD",
+					"name": "Population by Age",
+					"names": {
+						"en": "Population by Age"
+					},
+					"description": "Bar chart of the OECD population dataflow: age on the horizontal axis, one series per sex.",
+					"descriptions": {
+						"en": "Bar chart of the OECD population dataflow: age on the horizontal axis, one series per sex."
+					},
+					"customStructureDefinition": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:CHART(1.0.0)",
+					"dataflow": "urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=OECD:POP(2.6.0)",
+					"axes": [
+						{
+							"id": "X",
+							"dimension": "AGE"
+						}
+					],
+					"chartType": "bar",
+					"measure": "OBS_VALUE",
+					"series": [
+						{
+							"id": "SEX_SERIES",
+							"dimension": "SEX",
+							"palette": "categorical"
+						}
+					]
+				}
+			]
+		}
 	}
 }
