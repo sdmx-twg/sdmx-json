@@ -21,7 +21,7 @@ the message and, possibly, error information.
 
 The properties data and errors CAN coexist in the same message.
 
-**Example**
+??? example
 
     ```json
     {
@@ -79,7 +79,7 @@ has sent it. Any members MAY be specified within `meta` objects.
 See the section on [localised text elements](./4_localised_text_elements.md) on how
 the message deals with languages.
 
-**Example**
+??? example
 
     ```json
     "meta": {
@@ -123,7 +123,7 @@ contains the following fields:
 See the section on [localised text elements](./4_localised_text_elements.md) on how
 the message deals with languages.
 
-**Example**
+??? example
 
     ```json
     "sender": {
@@ -151,7 +151,7 @@ the message deals with languages.
 See the section on [localised text elements](./4_localised_text_elements.md) on how
 the message deals with languages.
 
-**Example**
+??? example
 
     ```json
     {
@@ -192,7 +192,7 @@ contain the following field:
 See the section on [localised text elements](./4_localised_text_elements.md) on how
 the message deals with languages.
 
-**Example**
+??? example
 
     ```json
     {
@@ -296,7 +296,7 @@ on links.
     - *[transformationSchemes](#transformationscheme)*
     - *[userDefinedOperatorSchemes](#userdefinedoperatorscheme)*
 
-**Example**
+??? example
 
     ```json
     "data": {
@@ -360,7 +360,7 @@ SDMX Rest web services, the HTTP action verbs GET, PUT and POST are used to
 indicate the intended action per web request. Consequently, different actions
 cannot be bundled and executed with "transactional ACIDity".
 
-**Example**
+??? example
 
     ```json
     {
@@ -419,7 +419,7 @@ cannot be bundled and executed with "transactional ACIDity".
 See the section on [localised text elements](./4_localised_text_elements.md) on how
 the message deals with languages.
 
-**Example**
+??? example
 
     ```json
     {
@@ -466,7 +466,7 @@ In addition, they share the following common object properties:
   preceding and succeeding items to allow determining the correct positioning
   of the submitted items.**
 
-**Example**
+??? example
 
     ```json
     {
@@ -519,7 +519,7 @@ UserDefinedOperatorScheme).
 See the section on [localised text elements](./4_localised_text_elements.md) on how
 the message deals with languages.
 
-**Example**
+??? example
 
     ```json
     {
@@ -600,7 +600,7 @@ See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
   a DimensionConstraint to fix the Dimensions to the subset required by the
   Dataflow.
 
-**Example**
+??? example
 
     ```json
     {
@@ -638,7 +638,7 @@ defined.
   a collection of structural concepts that define the measures of the data
   structure definition.
 
-**Example**
+??? example
 
     ```json
     {
@@ -689,7 +689,7 @@ structure definition.
   order restrict the reporting of a metadata attribute to a specific part of the
   data.
 
-**Example**
+??? example
 
     ```json
     {
@@ -759,7 +759,7 @@ attribute.
   enumerated values and its text format is fixed to be a day and month in the
   ISO 8601 format of '--MM-DD'.
 
-**Example**
+??? example
 
     ```json
     {
@@ -849,7 +849,7 @@ all reporting periods have the same start day. In this case, data reported as
 standard reporting periods from two entities with different fiscal year start
 days could not be contained in the same data set.
 
-**Example**
+??? example
 
     ```json
     {
@@ -908,7 +908,7 @@ enumerated values and its text format is fixed to be a day and month in the ISO
 fixing the representation of the reporting year start/end day attribute. Its
 maxOccurs property is a *Positive Integer* and is fixed to 1.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1006,7 +1006,7 @@ values.
   specified here. By default, the maxValue is assumed to be inclusive.
 - pattern - *String* *optional*. Holds any standard regular expression.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1098,7 +1098,7 @@ for target objects.
   value in an otherwise open value domain that holds a specific meaning. For
   example, a value of -1 can be defined to indicate a non-applicable value.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1127,7 +1127,7 @@ format) along with its meaning.
 - descriptions - *Object* *optional*. Human-readable localised descriptions (see
   *[names](#names)*) for the sentinel value.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1163,7 +1163,7 @@ to the data structure components.
   relationship between the referenced metadata attribute and the components of
   the data structure.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1202,7 +1202,7 @@ data can be organised in any fashion required.
   object describes a special dimension which designates the period in time in
   which the data identified by the full series key applies.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1254,7 +1254,7 @@ necessary, since the dimension may take these from the referenced concept.
   property must be 1, thus cannot be changed. Also the isMultiLingual format
   property cannot be set to true for dimensions.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1308,7 +1308,7 @@ a reporting year which begins January 1.
   defines the representation for the time dimension. If omitted then the
   `localRepresentation` is of text format type `ObservationalTimePeriod`.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1341,7 +1341,7 @@ and end time.
   *[sentinelValue](#sentinelvalue)* object indicates a reserved value in an
   otherwise open value domain that holds a specific meaning.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1374,7 +1374,7 @@ duplicate partial keys. All groups must be given unique identifiers.
   key, there is no requirement to do so - the ordering of the values of the key
   are taken from the order in which the dimensions are declared.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1402,7 +1402,7 @@ descriptor for a data structure definition.
   measured in a data set. Although this may take its semantic from any concept,
   for a unique measure the common identifier "OBS_VALUE" is recommended.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1444,7 +1444,7 @@ necessary, since the measure may take these from the referenced concept.
   whether reporting a given measure is mandatory or optional. Default:
   `optional`.
 
-**Example**
+??? example
 
     ```
     {
@@ -1477,7 +1477,7 @@ See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
   grouping of the sets of the components that make up the metadata structure
   definition.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1507,7 +1507,7 @@ definition.
   constraint. Therefore, systems processing metadata structure definitions will
   have to perform this check outside of the XML validation.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1534,7 +1534,7 @@ hierarchy.
   attribute, which is the value of an attribute, such as the instance of a coded
   or uncoded attribute in a metadata structure definition.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1601,7 +1601,7 @@ their cardinality) of the metadata attribute cannot change.
   *[metadataAttribute](#metadataattribute)* object defines the a child metadata
   attribute.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1633,7 +1633,7 @@ See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*. See
 There are no additional parameters. The start, end and parent properties are not
 used.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1695,7 +1695,7 @@ common object properties:
   concept is a qualification (in the ISO 11179 sense) or subclass. The start and
   end properties are not used.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1762,7 +1762,7 @@ the representation of this concept, or a text format.
   number of values that can be reported for the component. If set to the string
   "unbounded" than there is no upper limit on its occurrences. The default is 1.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1813,7 +1813,7 @@ object properties:
   referencing the ID value of another code in the same codelist. The start and
   end properties are not used.
 
-**Example**
+??? example
 
     ```json
     {
@@ -1922,7 +1922,7 @@ include the following object properties:
 
 See the schema file for more information.
 
-**Example**
+??? example
 
     ```
     {
@@ -2048,7 +2048,7 @@ In addition, `dataflow` has the following property:
   defined in the DSD, and it cannot be added to a DSD without increasing its
   major version.
 
-**Example**
+??? example
 
     ```
     {
@@ -2197,7 +2197,7 @@ In addition, `categorisation` has the following properties:
 - target - *String* *optional*. Target is a urn reference to the category that
   the referenced object is to be mapped to.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2246,7 +2246,7 @@ In addition, `dataConstraint` has the following properties:
 - dataKeySets - *Array* *optional*. A list of of *[dataKeySet](#datakeyset)*
   objects. DataKeySet defines a collection of full or partial data keys.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2306,7 +2306,7 @@ In addition, `availabilityConstraint` has the following properties:
   and attributes which relate to the region for the purpose of describing a
   constraint.
 
-**Example**
+??? example
 
     ``` json
     {
@@ -2355,7 +2355,7 @@ In addition, `metadataConstraint` has the following properties:
   *[metadataTargetRegion](#metadatatargetregion)* objects which describes the
   values allowed for metadata attributes.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2441,7 +2441,7 @@ constraintAttachment properties for MetadataConstraints:
   sets and/or cube/target regions where the identifier of the components are
   common across all structures to which the constraint is attached.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2538,7 +2538,7 @@ the documentation of the base type for more details on how a region is defined.
   the region. Note that any given key component must only be referenced once in
   the region.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2580,7 +2580,7 @@ root of the report structure.
   *[SimpleComponentValue](#simplecomponentvalue)* objects. Only one of timeRange
   or values properties is allowed.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2629,7 +2629,7 @@ the range.
   superseded. Values must follow the ISO 8601 syntax for combined dates and
   times, including time zone.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2661,7 +2661,7 @@ inclusive in a range.
   specific date and duration.
 - isInclusive - *Boolean* *optional*.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2689,7 +2689,7 @@ simple hierarchy are part of the value set of the component for the region.
   Values must follow the ISO 8601 syntax for combined dates and times, including
   time zone.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2727,7 +2727,7 @@ this dimension is represented as time, and time range can be specified.
   
 Only one of timeRange or values properties is allowed.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2763,7 +2763,7 @@ Only one of timeRange or values properties is allowed.
 - keys - Non-empty *array* of *[dataKey](#datakey)* objects. Data Key contains a
   set of dimension values which identify a full set of data.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2801,7 +2801,7 @@ definition of partial data keys.
 - components - Non-empty *array* of
   *[dataComponentValueSet](#datacomponentvalueset)* objects.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2835,7 +2835,7 @@ one or more data keys.
   dimension value is specified.
 - values - Non-empty *array* of *String*s for dimension values.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2877,7 +2877,7 @@ root of the report structure.
   *[datacomponentvalue](#datacomponentvalue)* objects. Only one of timeRange or
   values properties is allowed.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2913,7 +2913,7 @@ simple hierarchy are part of the value set of the component for the region.
   specifying locals in HTTP - *String*. The localised name.
 - value - *String*.
 
-**Example**
+??? example
 
     ```json
     {
@@ -2962,7 +2962,7 @@ region is defined.
   superseded. Values must follow the ISO 8601 syntax for combined dates and
   times, including time zone.
 
-**Example**
+??? example
 
     ```json
     {
@@ -3001,7 +3001,7 @@ structure.
   *[SimpleComponentValue](#simplecomponentvalue)* objects. Only one of timeRange
   or values properties is allowed.
 
-**Example**
+??? example
 
     ```json
     {
@@ -3113,7 +3113,7 @@ In addition, `customStructureDefinition` has the following properties:
   and which may be used as the representation of properties. They are also
   available to every custom structure definition which extends this one.
 
-**Example**
+??? example
 
     ```json
     {
@@ -3260,7 +3260,7 @@ declare several such sets. Properties which a custom structure definition
 inherits from a definition it extends can not be members, as that would restrict
 the inherited content model.
 
-**Example**
+??? example
 
     ```json
     "mutuallyExclusive": [
@@ -3400,7 +3400,7 @@ In addition, `customStructure` has the following properties:
       object within an instance is derived from the instance and the object's own
       identifier and is not reported.
 
-**Example**
+??? example
 
     ```json
     {
@@ -3521,7 +3521,7 @@ pieces of information should be provided:
 See the section on [localised text elements](./4_localised_text_elements.md) on how
 the message deals with languages.
 
-**Example**
+??? example
 
     ```json
     {
