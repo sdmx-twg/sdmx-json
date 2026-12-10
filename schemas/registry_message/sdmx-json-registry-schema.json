@@ -587,13 +587,13 @@
 					"$ref":"#/$defs/DataStructureReferenceType",
 					"description":"Urn reference to the data structure definition that the data are registered against."
 				},
-				"datasource":{
+				"dataSource":{
 					"$ref":"#/$defs/DataSourceType",
 					"description":"Identifies where the registered data can be retrieved, either as one or more files or from one or more SDMX REST APIs."
 				}
 			},
 			"required":[
-				"datasource"
+				"dataSource"
 			],
 			"oneOf":[
 				{
