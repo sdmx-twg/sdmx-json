@@ -7,8 +7,8 @@ works together with the SDMX RESTful Web Services API and it supports all
 features of that API for structure queries.
 
 The current SDMX-JSON Structure Message format 2.2.0 supports the SDMX 3.2
-Information Model and works together with the SDMX 2.1 RESTful Web Services API
-for structure queries for various types of visualisations. It adheres to the
+Information Model and works together with the SDMX RESTful Web Services API
+2.3.0 for structure queries for various types of visualisations. It adheres to the
 HATEOAS principles. Queries can ask for specific structural SDMX artefacts, and
 to include related structural SDMX artefacts.
 

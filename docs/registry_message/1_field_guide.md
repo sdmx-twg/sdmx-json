@@ -123,7 +123,7 @@ more files, or one or more SDMX REST APIs, but not both.
         },
         {
           "url": "https://sdmx.example.org/files/icp-2026-10.json",
-          "format": "application/vnd.sdmx.data+json;version=2.1.0"
+          "format": "application/vnd.sdmx.data+json;version=2.2.0"
         }
       ]
     }
@@ -211,7 +211,7 @@ definition be used.
         "files": [
           {
             "url": "https://sdmx.example.org/files/quality-2026.json",
-            "format": "application/vnd.sdmx.metadata+json;version=2.1.0"
+            "format": "application/vnd.sdmx.metadata+json;version=2.2.0"
           }
         ]
       }

@@ -13,7 +13,7 @@ programming languages and application programs. Testing and development of the
 format has focused on JavaScript applications running in web browsers. 
 
 The current SDMX-JSON Metadata Message format 2.2.0 supports the SDMX 3.2 Information Model 
-and works together with the SDMX RESTful Web Services API 2.1 for referential metadata queries. 
+and works together with the SDMX RESTful Web Services API 2.3.0 for referential metadata queries. 
 
 See:
 - docs: for the descriptive documentation

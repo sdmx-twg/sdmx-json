@@ -25,7 +25,7 @@ The properties data and errors CAN coexist in the same message.
 
     ```json
     {
-        "$schema": "https://json.sdmx.org/2.2/sdmx-json-data-schema.json",
+        "$schema": "https://json.sdmx.org/2.2/sdmx-json-structure-schema.json",
         "meta": {
             # meta object #
         },
