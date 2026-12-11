@@ -21,7 +21,7 @@
 				"id":"REG_EXR_1",
 				"lastUpdated":"2026-11-01T08:30:00Z",
 				"provisionAgreement":"urn:sdmx:org.sdmx.infomodel.registry.ProvisionAgreement=ECB:PA_EXR(1.0.0)",
-				"datasource":{
+				"dataSource":{
 					"sdmxApis":[
 						{
 							"entryPoint":"https://sdmx.example.org/rest/v1",
@@ -38,7 +38,7 @@
 				"id":"REG_BSI_1",
 				"lastUpdated":"2026-10-15T12:00:00Z",
 				"provisionAgreement":"urn:sdmx:org.sdmx.infomodel.registry.ProvisionAgreement=ECB:PA_BSI(1.0.0)",
-				"datasource":{
+				"dataSource":{
 					"files":[
 						{
 							"url":"https://sdmx.example.org/files/bsi-2026-09.csv"
@@ -50,7 +50,7 @@
 				"id":"REG_ICP_1",
 				"lastUpdated":"2026-11-05T07:00:00Z",
 				"dataflow":"urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=ECB:ICP(1.0.0)",
-				"datasource":{
+				"dataSource":{
 					"files":[
 						{
 							"url":"https://sdmx.example.org/files/icp-2026-10.csv",
