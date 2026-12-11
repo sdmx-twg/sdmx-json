@@ -4229,6 +4229,8 @@
 				"VtlCodelistMapping",
 				"VtlConceptMapping",
 				"VtlDataflowMapping",
+				"VtlDatasetMapping",
+				"VtlExecution",
 				"VtlMappingScheme"
 			]
 		},
