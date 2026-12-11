@@ -1,0 +1,566 @@
+{
+	"$schema": "https://json.sdmx.org/2.1/sdmx-json-structure-schema.json",
+	"meta": {
+		"id": "IDREF401069",
+		"test": false,
+		"prepared": "2026-11-30T00:00:00Z",
+		"contentLanguages": [
+			"en"
+		],
+		"sender": {
+			"id": "ECB"
+		},
+		"receivers": [
+			{
+				"id": "not_supplied"
+			}
+		]
+	},
+	"data": {
+		"dataStructures": [
+			{
+				"id": "ECB_EXR",
+				"version": "1.0",
+				"agencyID": "ECB",
+				"isExternalReference": false,
+				"isPartial": true,
+				"name": "Exchange Rates",
+				"names": {
+					"en": "Exchange Rates"
+				},
+				"description": "Example of a partial data structure definition. The dataflow EXR_NO_SUFFIX only uses a subset of the dimensions of the data structure definition ECB:ECB_EXR(1.0) (EXR_SUFFIX is excluded). When the dataflow is returned together with its descendants, the data structure definition is flagged as partial and only the portion relevant for the dataflow is communicated: the dimension EXR_SUFFIX is omitted, and removed from the relationships of the remaining attributes (note the resulting gap in the dimension positions); an attribute related to dimensions is included only if at least one of those dimensions is in the dimension constraint of the dataflow, so all attributes are kept, as each relates either to the observation or to at least one of FREQ, CURRENCY, CURRENCY_DENOM or EXR_TYPE; a group is included only if at least one included attribute relates to it, and as no attribute of ECB_EXR relates to the group, it is omitted. As for partial item schemes, the partial data structure definition keeps the identification (agencyID, id, version) of the full one, as this is the identifier referenced by other structures. The full data structure definition is not changed by this; it can be obtained by querying it directly.",
+				"dataStructureComponents": {
+					"attributeList": {
+						"id": "AttributeDescriptor",
+						"attributes": [
+							{
+								"id": "TIME_FORMAT",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).TIME_FORMAT",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"minLength": 3,
+										"maxLength": 3
+									},
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "OBS_STATUS",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"observation": {}
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).OBS_STATUS",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_OBS_STATUS(1.0)",
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "OBS_CONF",
+								"usage": "optional",
+								"attributeRelationship": {
+									"observation": {}
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).OBS_CONF",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_OBS_CONF(1.0)",
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "OBS_PRE_BREAK",
+								"usage": "optional",
+								"attributeRelationship": {
+									"observation": {}
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).OBS_PRE_BREAK",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 15
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "OBS_COM",
+								"usage": "optional",
+								"attributeRelationship": {
+									"observation": {}
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).OBS_COM",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 1050
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "BREAKS",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).BREAKS",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 350
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "COLLECTION",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).COLLECTION",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_COLLECTION(1.0)",
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "COMPILING_ORG",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).COMPILING_ORG",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_ORGANISATION(1.0)",
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "DISS_ORG",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).DISS_ORG",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_ORGANISATION(1.0)",
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "DOM_SER_IDS",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).DOM_SER_IDS",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 70
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "PUBL_ECB",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).PUBL_ECB",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 1050
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "PUBL_MU",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).PUBL_MU",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 1050
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "PUBL_PUBLIC",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).PUBL_PUBLIC",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 1050
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "UNIT_INDEX_BASE",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"FREQ",
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).UNIT_INDEX_BASE",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 35
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "COMPILATION",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).COMPILATION",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 1050
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "COVERAGE",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).COVERAGE",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 350
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "DECIMALS",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).DECIMALS",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_DECIMALS(1.0)",
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "NAT_TITLE",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).NAT_TITLE",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 350
+									},
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "SOURCE_AGENCY",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).SOURCE_AGENCY",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_ORGANISATION(1.0)",
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "SOURCE_PUB",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).SOURCE_PUB",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 350
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "TITLE",
+								"usage": "optional",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).TITLE",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 200,
+										"isMultiLingual": true
+									},
+									"minOccurs": 0,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "TITLE_COMPL",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).TITLE_COMPL",
+								"localRepresentation": {
+									"format": {
+										"dataType": "String",
+										"maxLength": 1050
+									},
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "UNIT",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).UNIT",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_UNIT(1.0)",
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							},
+							{
+								"id": "UNIT_MULT",
+								"usage": "mandatory",
+								"attributeRelationship": {
+									"dimensions": [
+										"CURRENCY",
+										"CURRENCY_DENOM",
+										"EXR_TYPE"
+									]
+								},
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).UNIT_MULT",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_UNIT_MULT(1.0)",
+									"minOccurs": 1,
+									"maxOccurs": 1
+								}
+							}
+						]
+					},
+					"dimensionList": {
+						"id": "DimensionDescriptor",
+						"dimensions": [
+							{
+								"id": "FREQ",
+								"position": 1,
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).FREQ",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_FREQ(1.0)"
+								}
+							},
+							{
+								"id": "CURRENCY",
+								"position": 2,
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).CURRENCY",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_CURRENCY(1.0)"
+								}
+							},
+							{
+								"id": "CURRENCY_DENOM",
+								"position": 3,
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).CURRENCY_DENOM",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_CURRENCY(1.0)"
+								}
+							},
+							{
+								"id": "EXR_TYPE",
+								"position": 4,
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).EXR_TYPE",
+								"localRepresentation": {
+									"enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ECB:CL_EXR_TYPE(1.0)"
+								}
+							}
+						],
+						"timeDimension": {
+							"id": "TIME_PERIOD",
+							"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).TIME_PERIOD",
+							"localRepresentation": {
+								"format": {
+									"dataType": "ObservationalTimePeriod"
+								}
+							}
+						}
+					},
+					"measureList": {
+						"id": "MeasureDescriptor",
+						"measures": [
+							{
+								"id": "OBS_VALUE",
+								"usage": "mandatory",
+								"conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ECB:ECB_CONCEPTS(1.0).OBS_VALUE"
+							}
+						]
+					}
+				}
+			}
+		],
+		"dataflows": [
+			{
+				"id": "EXR_NO_SUFFIX",
+				"version": "1.0",
+				"agencyID": "ECB",
+				"isExternalReference": false,
+				"name": "ECB Exchange Rates (without series variation suffix)",
+				"names": {
+					"en": "ECB Exchange Rates (without series variation suffix)"
+				},
+				"structure": "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=ECB:ECB_EXR(1.0)",
+				"dimensionConstraint": [
+					"FREQ",
+					"CURRENCY",
+					"CURRENCY_DENOM",
+					"EXR_TYPE"
+				]
+			}
+		]
+	}
+}

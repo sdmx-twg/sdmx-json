@@ -606,6 +606,13 @@ See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
   1.1.0. Evolving Data Structures can only be used by Dataflows if they include
   a DimensionConstraint to fix the Dimensions to the subset required by the
   Dataflow.
+- isPartial - *Boolean* *optional*. If set to true, it indicates that only the
+  relevant portion of the data structure definition is being communicated. This
+  is used in cases where a data structure definition is returned in the context
+  of a dataflow which uses only a subset of its dimensions, e.g. when querying
+  for a dataflow and its descendants, or for a schema for a dataflow. In this
+  case, the dimensions not used by the dataflow, as well as any groups and
+  attributes which are not relevant for the dataflow, may be omitted.
 
 ??? example
 
