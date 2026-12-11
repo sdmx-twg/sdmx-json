@@ -1,0 +1,88 @@
+{
+	"$schema": "https://json.sdmx.org/2.2/sdmx-json-structure-schema.json",
+	"meta": {
+		"id": "IREF500008",
+		"test": false,
+		"prepared": "2026-12-08T10:00:00Z",
+		"contentLanguages": [
+			"en"
+		],
+		"sender": {
+			"id": "IMF"
+		},
+		"receivers": [
+			{
+				"id": "not_supplied"
+			}
+		]
+	},
+	"data": {
+		"customStructureDefinitions": [
+			{
+				"id": "CHART",
+				"version": "1.0.0",
+				"agencyID": "IMF",
+				"name": "Chart",
+				"names": {
+					"en": "Chart"
+				},
+				"description": "A chart over a dataflow. Extends the abstract IMF VISUALISATION definition (see visualisation_csd.json), inheriting its 'dataflow' and 'axes' properties and its AxisType custom type, and adds its own. This definition is not abstract, so it has instances; they have the URN class urn:sdmx:org.sdmx.infomodel.custom.imf.Chart, the class of this definition and not of the one it extends. The base field holds the reference to the extended definition in place of an SDMx base type; the SDMx base type of this definition is that of VISUALISATION, Maintainable. The reference is to an explicit version: to take up a later version of VISUALISATION, a new version of this definition is created.",
+				"descriptions": {
+					"en": "A chart over a dataflow. Extends the abstract IMF VISUALISATION definition (see visualisation_csd.json), inheriting its 'dataflow' and 'axes' properties and its AxisType custom type, and adds its own. This definition is not abstract, so it has instances; they have the URN class urn:sdmx:org.sdmx.infomodel.custom.imf.Chart, the class of this definition and not of the one it extends. The base field holds the reference to the extended definition in place of an SDMx base type; the SDMx base type of this definition is that of VISUALISATION, Maintainable. The reference is to an explicit version: to take up a later version of VISUALISATION, a new version of this definition is created."
+				},
+				"sdmxClassName": "Chart",
+				"base": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:VISUALISATION(1.0.0)",
+				"properties": [
+					{
+						"id": "chartType",
+						"description": "The kind of chart.",
+						"maxOccurs": 1,
+						"format": {
+							"dataType": "String",
+							"pattern": "(bar|line|pie|scatter)"
+						}
+					},
+					{
+						"id": "measure",
+						"description": "The identifier of the measure which is plotted. An indirect reference whose context, 'dataflow', is a property inherited from the extended definition.",
+						"maxOccurs": 1,
+						"indirectReference": {
+							"targetClass": "Measure",
+							"context": "dataflow"
+						}
+					},
+					{
+						"id": "series",
+						"minOccurs": 0,
+						"customType": "SeriesType"
+					}
+				],
+				"customTypes": [
+					{
+						"id": "SeriesType",
+						"name": "Series",
+						"names": {
+							"en": "Series"
+						},
+						"description": "The dimension whose values distinguish the series of the chart. Extends AxisType, a custom type inherited from the extended definition, and adds a colour palette.",
+						"descriptions": {
+							"en": "The dimension whose values distinguish the series of the chart. Extends AxisType, a custom type inherited from the extended definition, and adds a colour palette."
+						},
+						"extendsType": "AxisType",
+						"sdmxClassName": "Series",
+						"properties": [
+							{
+								"id": "palette",
+								"minOccurs": 0,
+								"maxOccurs": 1,
+								"format": {
+									"dataType": "String"
+								}
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}

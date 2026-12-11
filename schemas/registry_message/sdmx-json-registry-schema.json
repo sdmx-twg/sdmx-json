@@ -98,8 +98,11 @@
 					"$ref":"#/$defs/localisedText"
 				},
 				"sender":{
-					"description":"Sender is information about the party that is transmitting the message.",
-					"$ref":"#/$defs/party"
+					"description":"Sender is information about the party that is transmitting the message. It is optional: a message without a sender is equivalent to a message whose sender has the id ZZZ.",
+					"$ref":"#/$defs/party",
+					"default":{
+						"id":"ZZZ"
+					}
 				},
 				"receivers":{
 					"description":"Receiver is information about the part(y/ies) that is/are the intended recipient(s) of the message. This can be useful if the WS requires authentication.",
@@ -114,8 +117,7 @@
 			},
 			"required":[
 				"id",
-				"prepared",
-				"sender"
+				"prepared"
 			],
 			"$ref":"#/$defs/specificationExtensions",
 			"unevaluatedProperties":false
@@ -587,13 +589,13 @@
 					"$ref":"#/$defs/DataStructureReferenceType",
 					"description":"Urn reference to the data structure definition that the data are registered against."
 				},
-				"datasource":{
+				"dataSource":{
 					"$ref":"#/$defs/DataSourceType",
 					"description":"Identifies where the registered data can be retrieved, either as one or more files or from one or more SDMX REST APIs."
 				}
 			},
 			"required":[
-				"datasource"
+				"dataSource"
 			],
 			"oneOf":[
 				{

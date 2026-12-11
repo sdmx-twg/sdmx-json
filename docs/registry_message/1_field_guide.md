@@ -77,7 +77,7 @@ structure definition be used.
   registered against.
 - dataStructure - *String* *optional*. URN of the data structure definition that
   the data are registered against.
-- datasource - *Object*. The *[data source](#datasource)* from which the
+- dataSource - *Object*. The *[data source](#datasource)* from which the
   registered data can be retrieved.
 
 ??? example
@@ -87,7 +87,7 @@ structure definition be used.
       "id": "REG_EXR_1",
       "lastUpdated": "2026-11-01T08:30:00Z",
       "provisionAgreement": "urn:sdmx:org.sdmx.infomodel.registry.ProvisionAgreement=ECB:PA_EXR(1.0.0)",
-      "datasource": {
+      "dataSource": {
         "sdmxApis": [
           {
             "entryPoint": "https://sdmx.example.org/rest/v2",
@@ -98,7 +98,7 @@ structure definition be used.
     }
     ```
 
-### datasource
+### dataSource
 
 *Object*. Specifies where the registered data can be retrieved: either one or
 more files, or one or more SDMX REST APIs, but not both.
@@ -115,7 +115,7 @@ more files, or one or more SDMX REST APIs, but not both.
 ??? example
 
     ```json
-    "datasource": {
+    "dataSource": {
       "files": [
         {
           "url": "https://sdmx.example.org/files/icp-2026-10.csv",

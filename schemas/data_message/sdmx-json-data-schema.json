@@ -1,7 +1,7 @@
 {
-	"$id":"https://json.sdmx.org/2.1/sdmx-json-data-schema.json",
+	"$id":"https://json.sdmx.org/2.2/sdmx-json-data-schema.json",
 	"$schema":"https://json-schema.org/draft/2019-09/schema",
-	"description":"SDMX-JSON 2.1.0 Schema for SDMX 3.1.0 data messages",
+	"description":"SDMX-JSON 2.2.0 Schema for SDMX 3.2.0 data messages",
 	"type":"object",
 	"properties":{
 		"$schema":{
@@ -53,8 +53,7 @@
 			"type":"object",
 			"required":[
 				"id",
-				"prepared",
-				"sender"
+				"prepared"
 			],
 			"properties":{
 				"schema":{
@@ -103,8 +102,11 @@
 					"$ref":"#/$defs/localisedText"
 				},
 				"sender":{
-					"description":"Name provides a name for the transmission. Multiple instances allow for parallel language values.",
-					"$ref":"#/$defs/party"
+					"description":"Sender is information about the party that is transmitting the message. It is optional: a message without a sender is equivalent to a message whose sender has the id ZZZ.",
+					"$ref":"#/$defs/party",
+					"default":{
+						"id":"ZZZ"
+					}
 				},
 				"receivers":{
 					"description":"Receiver is information about the part(y/ies) that is/are the intended recipient(s) of the message. This can be useful if the WS requires authentication.",

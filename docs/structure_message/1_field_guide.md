@@ -1,4 +1,4 @@
-# Field Guide to SDMX-JSON Structure Message 2.1.0 Objects (aligned with SDMX 3.1)
+# Field Guide to SDMX-JSON Structure Message 2.2.0 Objects (aligned with SDMX 3.2)
 
 ## message
 
@@ -25,7 +25,7 @@ The properties data and errors CAN coexist in the same message.
 
     ```json
     {
-        "$schema": "https://json.sdmx.org/2.1/sdmx-json-data-schema.json",
+        "$schema": "https://json.sdmx.org/2.2/sdmx-json-data-schema.json",
         "meta": {
             # meta object #
         },
@@ -67,8 +67,9 @@ has sent it. Any members MAY be specified within `meta` objects.
   transmission.
 - names - *Object* *optional*. Human-readable localised *[names](#names)* for
   the transmission.
-- sender - *Object*. *[Sender](#sender)* contains information about the party
-  that is transmitting the message.
+- sender - *Object* *optional*. *[Sender](#sender)* contains information about the party
+  that is transmitting the message. A message without a sender is equivalent to
+  a message whose sender has the id `ZZZ`.
 - receiver - *Object* *optional*. *[Receiver](#receiver)* contains information
   about the party that is receiving the message. This can be useful if the WS
   requires authentication.
@@ -244,10 +245,13 @@ on links.
   *metadataProvisionAgreement*, *structureMap*, *representationMap*,
   *conceptSchemeMap*, *categorySchemeMap*, *organisationSchemeMap*,
   *reportingTaxonomyMap*, *process*, *categorisation*, *dataConstraint*,
-  *metadataConstraint*, *customTypeScheme* (deprecated), *vtlMappingScheme*,
+  *metadataConstraint*, *customStructureDefinition*, *customStructure*,
+  *customTypeScheme* (deprecated), *vtlMappingScheme*,
   *namePersonalisationScheme* (deprecated), *rulesetScheme*,
   *transformationScheme*, *userDefinedOperatorScheme* and *vtlExecution*. Each
-  of the corresponding object properties is allowed at maximum one time.
+  of the corresponding object properties is allowed at maximum one time. The
+  exception is `customStructures`, which is an object holding one such array
+  per class of custom structure (see *[customStructure](#customstructure)*).
   Contains the requested structural information according to the definition of
   this artefact. For more information, please see:
     - *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*
@@ -284,6 +288,8 @@ on links.
     - *[dataConstraints](#dataconstraint)*
     - *[availabilityConstraints](#availabilityconstraint)*
     - *[metadataConstraints](#metadataconstraint)*
+    - *[customStructureDefinitions](#customstructuredefinition)*
+    - *[customStructures](#customstructure)*
     - *[customTypeSchemes](#customtypescheme)* (deprecated)
     - *[vtlMappingSchemes](#vtlmappingscheme)*
     - *[namePersonalisationSchemes](#namepersonalisationscheme)* (deprecated)
@@ -452,7 +458,10 @@ Codelist, GeographicCodelist, GeoGridCodelist, AgencyScheme, DataProviderScheme,
 MetadataProviderSchemes, DataConsumerScheme, OrganisationUnitScheme,
 ReportingTaxonomy, CustomTypeScheme (deprecated), VtlMappingScheme,
 NamePersonalisationScheme (deprecated), RulesetScheme,
-UserDefinedOperatorScheme) share the
+UserDefinedOperatorScheme, as well as
+every *[customStructure](#customstructure)* whose
+*[customStructureDefinition](#customstructuredefinition)* has a `base` of
+`ItemScheme`, declared or inherited from the definition it extends) share the
 *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
 
 In addition, they share the following common object properties:
@@ -464,7 +473,7 @@ In addition, they share the following common object properties:
   reportingCategories / customTypes (deprecated) / vtlDatasetMappings /
   vtlCodelistMappings / vtlMappings (deprecated) /
   namePersonalisations (deprecated) / rulesets / transformations /
-  userDefinedOperators -
+  userDefinedOperators / items -
   *Array* *optional*. Provides a list of *[items](#item)* if the resource
   inherits from the ItemScheme. **Note that the order of items is significant.
   In the use case of a submission of a partial list is is necessary to include
@@ -611,6 +620,13 @@ See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
   1.1.0. Evolving Data Structures can only be used by Dataflows if they include
   a DimensionConstraint to fix the Dimensions to the subset required by the
   Dataflow.
+- isPartial - *Boolean* *optional*. If set to true, it indicates that only the
+  relevant portion of the data structure definition is being communicated. This
+  is used in cases where a data structure definition is returned in the context
+  of a dataflow which uses only a subset of its dimensions, e.g. when querying
+  for a dataflow and its descendants, or for a schema for a dataflow. In this
+  case, the dimensions not used by the dataflow, as well as any groups and
+  attributes which are not relevant for the dataflow, may be omitted.
 
 ??? example
 
@@ -3030,6 +3046,417 @@ structure.
         "timeRange": {
             # TimeRangeValue object #
         }
+    }
+    ```
+
+### customStructureDefinition
+
+*Object*. CustomStructureDefinition provides the details of a custom structure
+definition. A custom structure definition allows an agency to define the schema
+of a new maintainable structure type which does not exist in the SDMX
+Information Model. It declares the content model to which
+*[customStructures](#customstructure)* conforming to it must adhere: a
+collection of properties, the mutually exclusive constraints over those
+properties, and a collection of locally defined custom types.
+
+A custom structure definition may be abstract. An abstract definition has no
+instances of its own; it exists to be extended by other custom structure
+definitions, which reference it as their `base` and inherit its properties,
+mutually exclusive sets and custom types, adding their own to them.
+
+See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
+
+In addition, `customStructureDefinition` has the following properties:
+
+- version - *String*. Unlike the `version` of the other SDMX artefacts, the
+  version of a custom structure definition is mandatory and must be a semantic
+  version (e.g. `1.0.0` or `1.0.0-draft`); a legacy version with two version
+  parts is not permitted. A custom structure definition describes a class, on
+  which its instances, and the definitions which extend it, depend, and semantic
+  versioning gives them the stability which that requires. A
+  *[customStructure](#customstructure)* is not restricted in this way, and may
+  use either version format.
+- sdmxClassName - *String*. The class name used in the URN of instances of this
+  custom structure definition (e.g. `PivotTable`). It is decoupled from the
+  identifier of the definition; the maintenance agency is responsible for
+  ensuring that the same class name is not used by two different custom
+  structure definitions which it maintains. Class names are in camel case,
+  starting with an upper case letter. An abstract definition has a class name
+  even though it has no instances: the class identifies the definition and
+  every definition which extends it, so that a system can address them
+  collectively (e.g. to retrieve the instances of all definitions which extend
+  it, or as the target class of a reference). The URN of an instance always
+  carries the class name of the non-abstract definition to which the instance
+  conforms, never that of a definition which it extends.
+- base - *String* *optional*. What this custom structure definition extends:
+  either an SDMx base type, `Maintainable` or `ItemScheme`, or the URN of an
+  abstract custom structure definition. Instances are always maintainable
+  artefacts (`agencyID`, `id`, `version` and `name` as a minimum), so the field
+  is omitted when it holds its default of `Maintainable`.
+    - Where the base is a URN, only an abstract definition (`isAbstract` set to
+      `true`) may be referenced. The extending definition may itself be
+      abstract, so that chains of any depth may be built, but the chain must be
+      acyclic and ends at a definition whose base is `Maintainable` or
+      `ItemScheme`. That SDMx base type is the base type of every definition in
+      the chain, and determines the URN package of their instances (`custom` or
+      `customscheme`).
+    - The extending definition inherits every property, mutually exclusive set
+      and custom type of the definition it extends, and of those which that
+      definition in turn extends. Extension is additive only: the extending
+      definition must not declare a property or a custom type with an
+      identifier which it inherits, and must not name an inherited property as a
+      member of a mutually exclusive set. Its own properties and custom types
+      may use inherited custom types, and its indirect reference properties may
+      name an inherited property as their context.
+    - The URN names an explicit version; late binding (e.g. `1.0+.0`) is not
+      permitted. The content of the extended definition is part of the content
+      model of this one, so the class which this definition describes must not
+      change without a change to the version of this definition. To take up a
+      new version of the definition it extends, a definition is itself given a
+      new version.
+    - If the SDMx base type is `ItemScheme`, the definition must have an `items`
+      property whose representation is a `customType` extending `Nameable`; that
+      property plays the item role and instances report their items in the
+      `items` field. The property may be inherited from an extended definition,
+      and an abstract definition may leave it to be declared by the definitions
+      which extend it.
+- isAbstract - *Boolean* *optional*. If `true`, the custom structure definition
+  is abstract. An abstract definition can not have instances: no
+  *[customStructure](#customstructure)* may reference it as its
+  `customStructureDefinition`, and no instance schema is generated for it. It
+  exists to be extended by other definitions, which reference it as their
+  `base`. An abstract definition is in every other respect a normal custom
+  structure definition; in particular it has an `sdmxClassName` and a `base`.
+  The field is omitted when it holds its default of `false`.
+- properties - *Array* *optional* of *[property](#property)* objects. The
+  properties of instances of the custom structure definition.
+- mutuallyExclusive - *Array* *optional* of
+  *[mutuallyExclusive](#mutuallyexclusive)* sets. Sets of two or more of the
+  declared properties which are mutually exclusive.
+- customTypes - *Array* *optional* of *[customType](#customtype)* objects.
+  Reusable complex types which are local to this custom structure definition,
+  and which may be used as the representation of properties. They are also
+  available to every custom structure definition which extends this one.
+
+??? example
+
+    ```json
+    {
+        "id": "PIVOT_TABLE",
+        "version": "1.0.0",
+        "agencyID": "IMF",
+        "name": "Pivot Table",
+        "links": [
+            {
+                "rel": "self",
+                "urn": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)"
+            }
+        ],
+        "sdmxClassName": "PivotTable",
+        "properties": [
+            {
+                "id": "dataflow",
+                "maxOccurs": 1,
+                "reference": ["Dataflow"]
+            },
+            {
+                "id": "rows",
+                "minOccurs": 0,
+                "customType": "RowColType"
+            }
+        ],
+        "customTypes": [
+            {
+                "id": "RowColType",
+                "name": "Row or Column",
+                "extends": "Nameable",
+                "sdmxClassName": "Row",
+                "properties": [
+                    {
+                        "id": "level",
+                        "minOccurs": 0,
+                        "maxOccurs": 1,
+                        "format": { "dataType": "Integer", "minValue": 0 }
+                    },
+                    {
+                        "id": "dimension",
+                        "maxOccurs": 1,
+                        "indirectReference": {
+                            "targetClass": "Dimension",
+                            "context": "dataflow"
+                        }
+                    }
+                ],
+                "mutuallyExclusive": [ ["headingCode", "headingText"] ]
+            }
+        ]
+    }
+    ```
+
+#### property
+
+*Object*. Describes a single property of instances of a
+*[customStructureDefinition](#customstructuredefinition)* or of a
+*[customType](#customtype)*. The property identifier becomes a field name in
+instances.
+
+- id - *String*. Identifier of the property. Because property identifiers are
+  used to create field names in instances, they must be compliant with the
+  NCName type. Property identifiers must be unique within their containing
+  custom structure definition or custom type, including the properties which a
+  custom structure definition inherits from a definition it extends. The
+  identifiers `id`, `name`,
+  `names`, `description`, `descriptions` (the base fields supplied implicitly by
+  the extension base), `items` (the items property of item scheme based custom
+  structures) and `customStructureDefinition` (the mandatory reference of every
+  instance to its defining custom structure definition) are reserved.
+- description - *String* *optional*. A human-readable description documenting
+  the property. A property has no name; its identifier serves that role. Unlike
+  the descriptions of the SDMX artefacts, the description of a property is a
+  single, non-localised text, so there is no parallel `descriptions` field.
+- minOccurs - *Number* *optional*. The minimum number of values that must be
+  reported for the property. A minimum of `1` is the default and is omitted when
+  it applies; a minimum of `1` makes the property mandatory. A property which is
+  a member of a `mutuallyExclusive` set is, in effect, optional regardless of
+  this value, because at most one member of the set may be present.
+- maxOccurs - *Number* *optional*. The maximum number of values that can be
+  reported for the property. **Omitting the field indicates that the property is
+  unbounded**; a single valued property must therefore state `maxOccurs`
+  explicitly. Note that this differs from the convention used for the occurrence
+  of components, which defaults to `1`. In an instance, a property whose
+  `maxOccurs` is `1` reports its value directly, and a property which allows
+  several values reports them in an array.
+
+At most one representation may be supplied. A value property whose data type and
+facets are unrestricted carries no representation at all, and is then described
+by its identifier and cardinality alone:
+
+- format - *Object* *optional*. Describes a value property with a primitive or
+  higher level data type (e.g. `String`, `Boolean`, `Integer`,
+  `ObservationalTimePeriod`), optionally restricted with the standard SDMX
+  facets (see *[format](#format)*). A localisable text property is a `format` of
+  data type `String` with `isMultiLingual` set to `true`; in instances the values
+  of such a property are reported one per language, as localised values.
+- customType - *String* *optional*. The identifier of a
+  *[customType](#customtype)* defined in the same custom structure definition,
+  or inherited from a definition which it extends, which is the representation
+  of this property. A custom type may reference
+  itself or its containing type, allowing recursive structures (e.g. an explicit
+  hierarchy of items).
+- reference - *Array* *optional* of *string*s. Describes a reference property;
+  in instances the property holds the URN of the referenced artefact. The array
+  gives the permitted targets as the classes which may be referenced; when
+  several are given the permitted set is their union. Each class is either a
+  class of the SDMX Information Model (e.g. `["Dataflow"]`), or the class of
+  instances of a custom structure definition qualified by the URN package of the
+  instances (e.g. `["custom.imf.PivotTable"]`, or
+  `["customscheme.oecd.Glossary"]` for a definition which extends `ItemScheme`).
+  A qualified class identifies the custom structure definition by its
+  maintenance agency and class name, independently of its version, and may be
+  this definition or one maintained by any agency. If the class is that of an
+  abstract custom structure definition, the property may reference an instance
+  of any definition which extends it, directly or transitively.
+- indirectReference - *Object* *optional*. Describes a string property which
+  holds the identifier of an object that is resolved against the context
+  established by another reference property of the instance (e.g. a dimension
+  identifier resolved against the dataflow referenced by a sibling property).
+  It has two properties:
+    - targetClass - *String*. The class of the object identified by the property
+      value: a class of the SDMX Information Model (e.g. `Dimension`, `Code`), or
+      the class of an object within instances of a custom structure definition
+      qualified by the URN package of the instances (e.g.
+      `custom.imf.PivotTableRow`). A qualified class may be that of the instances
+      themselves or of an identifiable custom type within them; which of the two
+      is determined by the custom structure definition which declares it.
+    - context - *String*. The identifier of the reference property which
+      establishes the resolution context. This may be a sibling property, or,
+      from within a custom type, a property defined at the root level of the
+      custom structure definition, in either case including a property
+      inherited from an extended definition.
+
+#### mutuallyExclusive
+
+*Array* of *string*s. Declares a set of two or more mutually exclusive
+properties, by the identifiers of properties declared in the same containing
+*[customStructureDefinition](#customstructuredefinition)* or
+*[customType](#customtype)*. At most one member of the set may appear in an
+instance. Each property may be named at most once in a set, and a container may
+declare several such sets. Properties which a custom structure definition
+inherits from a definition it extends can not be members, as that would restrict
+the inherited content model.
+
+??? example
+
+    ```json
+    "mutuallyExclusive": [
+        [ "headingCode", "headingText" ]
+    ]
+    ```
+
+#### customType
+
+*Object*. Describes a complex type defined locally within a
+*[customStructureDefinition](#customstructuredefinition)*. A custom type extends
+one of the abstract SDMX bases or another custom type defined in the same custom
+structure definition. Extension is additive only: a subtype adds properties and
+must not redefine or restrict inherited ones, and extension chains must be
+acyclic.
+
+- id - *String*. Identifier of the custom type, which must be unique within the
+  custom structure definition, including the custom types which the definition
+  inherits from a definition it extends.
+- name - *String* *optional*. A human-readable (best-language-match) name
+  documenting the custom type.
+- names - *Object* *optional*. A list of human-readable localised names (see
+  *[names](#names)*) documenting the custom type.
+- description - *String* *optional*. A longer human-readable
+  (best-language-match) description of the custom type.
+- descriptions - *Object* *optional*. A list of longer human-readable localised
+  descriptions (see *[names](#names)*) of the custom type.
+- extends - *String* *optional*. The abstract SDMX base type which this custom
+  type extends, one of `Annotatable` (the type carries only annotations in
+  addition to its declared properties), `Identifiable` (the type has an
+  identifier and a generated URN in addition to annotations) and `Nameable` (the
+  type has an identifier, a generated URN, a multilingual name, and an optional
+  multilingual description in addition to annotations). It must not be used
+  together with `extendsType`. `ItemScheme` is not a valid base for a custom
+  type; it is only available at the level of the custom structure definition
+  itself.
+- extendsType - *String* *optional*. References, by identifier, another custom
+  type which this custom type extends, defined in the same custom structure
+  definition or inherited from a definition which it extends. It must not be
+  used together with `extends`.
+- sdmxClassName - *String* *optional*. The class name from which the URNs of
+  objects of this type within an instance are generated (e.g. `Row`). It is
+  required when the custom type extends, directly or transitively,
+  `Identifiable` or `Nameable`, and must not be used for purely annotatable
+  types. The class name need only be unique within the custom structure
+  definition, including the custom types which the definition inherits, and each
+  type in an extension chain must declare its own. It is not used in a URN as it
+  stands: the class of the objects is the class name of the custom structure
+  definition to which the instance conforms followed by the class name of the
+  custom type, in the URN package of that definition (e.g. a custom type with
+  the class name `Row`, in a definition with the class name `PivotTable`
+  maintained by IMF, gives `custom.imf.PivotTableRow`). Two definitions may
+  therefore each declare a custom type with the same class name, and a custom
+  type which is inherited from an abstract definition by several definitions has
+  a different class in the instances of each, so that generated URNs are always
+  unique. The maintenance agency of the definition is responsible for ensuring
+  that a class derived in this way is not the same as the class of another
+  definition which it maintains.
+- properties - *Array* *optional* of *[property](#property)* objects. The
+  properties of the custom type.
+- mutuallyExclusive - *Array* *optional* of
+  *[mutuallyExclusive](#mutuallyexclusive)* sets. Sets of mutually exclusive
+  properties of the custom type.
+
+### customStructure
+
+*Object*. An instance of a
+*[customStructureDefinition](#customstructuredefinition)*. An instance is always
+a maintainable artefact and carries a mandatory reference to the custom
+structure definition to which it conforms. Its remaining fields are the
+properties declared by that definition and are therefore not known to the
+SDMX-JSON structure schema: that schema validates the maintainable parts and the
+reference to the definition, while a validator equipped with the dynamically
+generated JSON schemas of the custom structure definitions it knows validates
+the instances in full. Instances of unknown custom structure definitions are
+therefore not rejected, and are caught by referential integrity checking
+instead.
+
+Unlike the other artefacts, which are reported in an array, the custom
+structures of a message are reported in the `customStructures` *object*, grouped
+by their class. Each field of that object is named by the class of the instances
+it holds, qualified by the URN package of the instances, and holds an *array* of
+the instances of that class:
+
+    ```json
+    "customStructures": {
+        "custom.imf.PivotTable": [
+            { "id": "POP_SEX_AGE", "agencyID": "OECD", "version": "1.0.0", "…": "…" }
+        ],
+        "customscheme.imf.Glossary": [
+            { "id": "STAT_GLOSSARY", "agencyID": "ECB", "version": "1.0.0", "…": "…" }
+        ]
+    }
+    ```
+
+The name of the field plays the role which `codelists` or `dataflows` plays for
+the standard artefacts: it gives the type of what the array holds. The class of
+a custom structure (`PivotTable`), the agency which maintains its definition
+(`imf`), and whether it is an item scheme (`customscheme` in place of `custom`)
+can therefore be read from the message without resolving the custom structure
+definition, and they are what is needed to derive the URN of the instance. An
+instance must be reported under the class of the definition which it
+references. An instance of a definition which extends an abstract definition is
+reported under its own class, never under that of the abstract definition.
+
+See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
+
+In addition, `customStructure` has the following properties:
+
+- customStructureDefinition - *String*. Urn reference to the custom structure
+  definition to which this instance conforms. Because the reference includes the
+  version of the definition, instances conforming to different versions of the
+  same definition may coexist in one message. The definition is never an
+  abstract one: an instance of a definition which extends an abstract
+  definition references the extending definition.
+- isPartial - *Boolean* *optional*. If `true`, indicates that only the relevant
+  portion of the custom structure is being communicated. It applies only where
+  the custom structure definition has a `base` of `ItemScheme`, in which case the
+  items are reported in the `items` field. See
+  *[Common properties of SDMX artefacts of base type "ItemScheme"](#common-properties-of-sdmx-artefacts-of-base-type-itemscheme)*.
+- *[Declared property]* - The properties declared by the custom structure
+  definition, and those it inherits from the definitions it extends, each
+  reported under its own identifier. A property whose
+  `maxOccurs` is `1` reports its value directly; any other property reports its
+  values in an array. A value is one of:
+    - a *String*, for a value property (its lexical form, so a numeric or boolean
+      value is reported as a string too), a reference property (the URN of the
+      referenced artefact) or an indirect reference property (the identifier of
+      the referenced object);
+    - an *Object* with `locale` and `value`, for one language-specific value of a
+      multilingual value property (a `format` with `isMultiLingual` set to
+      `true`);
+    - an *Object*, for a property whose representation is a `customType`. Such an
+      object reports its own declared properties and, when its custom type
+      extends `Identifiable` or `Nameable`, the base fields `id` and
+      `name`/`names` and `description`/`descriptions`. The URN of an identifiable
+      object within an instance is derived from the instance and the object's own
+      identifier and is not reported.
+
+??? example
+
+    ```json
+    {
+        "id": "POP_SEX_AGE",
+        "version": "1.0.0",
+        "agencyID": "OECD",
+        "name": "Population by Sex and Age",
+        "links": [
+            {
+                "rel": "self",
+                "urn": "urn:sdmx:org.sdmx.infomodel.custom.imf.PivotTable=OECD:POP_SEX_AGE(1.0.0)"
+            }
+        ],
+        "customStructureDefinition": "urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:PIVOT_TABLE(1.0.0)",
+        "dataflow": "urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=OECD:POP(2.6.0)",
+        "rows": [
+            {
+                "id": "SEX_ROW",
+                "name": "Sex",
+                "dimension": "SEX"
+            }
+        ],
+        "slice": [
+            {
+                "id": "TIME_SLICE",
+                "name": "Time",
+                "dimension": "TIME_PERIOD",
+                "headingText": "Reference period",
+                "position": "0"
+            }
+        ]
     }
     ```
 
