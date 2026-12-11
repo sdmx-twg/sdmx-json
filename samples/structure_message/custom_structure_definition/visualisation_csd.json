@@ -1,0 +1,79 @@
+{
+	"$schema": "https://json.sdmx.org/2.2/sdmx-json-structure-schema.json",
+	"meta": {
+		"id": "IREF500007",
+		"test": false,
+		"prepared": "2026-12-08T10:00:00Z",
+		"contentLanguages": [
+			"en"
+		],
+		"sender": {
+			"id": "IMF"
+		},
+		"receivers": [
+			{
+				"id": "not_supplied"
+			}
+		]
+	},
+	"data": {
+		"customStructureDefinitions": [
+			{
+				"id": "VISUALISATION",
+				"version": "1.0.0",
+				"agencyID": "IMF",
+				"name": "Visualisation",
+				"names": {
+					"en": "Visualisation"
+				},
+				"description": "An abstract custom structure definition holding what every visualisation of a dataflow has in common. Being abstract it has no instances and no instance schema is generated for it; it exists to be extended by other definitions, which reference it as their base (see chart_csd.json). It still declares a class name: custom.imf.Visualisation identifies this definition and every definition which extends it, so that a system can address them collectively, for example to retrieve all visualisations maintained by an agency whatever their concrete class.",
+				"descriptions": {
+					"en": "An abstract custom structure definition holding what every visualisation of a dataflow has in common. Being abstract it has no instances and no instance schema is generated for it; it exists to be extended by other definitions, which reference it as their base (see chart_csd.json). It still declares a class name: custom.imf.Visualisation identifies this definition and every definition which extends it, so that a system can address them collectively, for example to retrieve all visualisations maintained by an agency whatever their concrete class."
+				},
+				"sdmxClassName": "Visualisation",
+				"isAbstract": true,
+				"properties": [
+					{
+						"id": "dataflow",
+						"description": "The dataflow whose data is visualised. Inherited by every definition which extends this one.",
+						"maxOccurs": 1,
+						"reference": [
+							"Dataflow"
+						]
+					},
+					{
+						"id": "axes",
+						"description": "The axes of the visualisation.",
+						"minOccurs": 0,
+						"customType": "AxisType"
+					}
+				],
+				"customTypes": [
+					{
+						"id": "AxisType",
+						"name": "Axis",
+						"names": {
+							"en": "Axis"
+						},
+						"description": "An axis of a visualisation, bound to a dimension of the dataflow. Custom types of an abstract definition are inherited along with its properties, and may be used and extended by the definitions which extend it. As for every custom type, the URN class of an axis is the class name of the definition of the instance followed by the class name of the type, so an axis of a Chart has the URN class custom.imf.ChartAxis.",
+						"descriptions": {
+							"en": "An axis of a visualisation, bound to a dimension of the dataflow. Custom types of an abstract definition are inherited along with its properties, and may be used and extended by the definitions which extend it. As for every custom type, the URN class of an axis is the class name of the definition of the instance followed by the class name of the type, so an axis of a Chart has the URN class custom.imf.ChartAxis."
+						},
+						"extends": "Identifiable",
+						"sdmxClassName": "Axis",
+						"properties": [
+							{
+								"id": "dimension",
+								"maxOccurs": 1,
+								"indirectReference": {
+									"targetClass": "Dimension",
+									"context": "dataflow"
+								}
+							}
+						]
+					}
+				]
+			}
+		]
+	}
+}
