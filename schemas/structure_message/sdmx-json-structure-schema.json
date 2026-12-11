@@ -446,7 +446,10 @@
 				},
 				"sender":{
 					"$ref":"#/$defs/party",
-					"description":"Sender is information about the party that is transmitting the message."
+					"description":"Sender is information about the party that is transmitting the message. It is optional: a message without a sender is equivalent to a message whose sender has the id ZZZ.",
+					"default":{
+						"id":"ZZZ"
+					}
 				},
 				"receivers":{
 					"description":"Receiver is information about the part(y/ies) that is/are the intended recipient(s) of the message. This can be useful if the WS requires authentication.",
@@ -462,8 +465,7 @@
 			},
 			"required":[
 				"id",
-				"prepared",
-				"sender"
+				"prepared"
 			],
 			"$ref":"#/$defs/specificationExtensions",
 			"unevaluatedProperties":false
@@ -3865,6 +3867,10 @@
 						"evolvingStructure": {
 							"type":"boolean",
 							"description" : "An evolving data structure indicates that new Dimensions may be added under a minor version update e.g. 1.0.0 to 1.1.0.  Evolving  Data Structures can only be used by Dataflows if they include a DimensionConstraint to fix the Dimensions to the subset required by the Dataflow"
+						},
+						"isPartial":{
+							"type":"boolean",
+							"description":"isPartial, if true, indicates that only the relevant portion of the data structure definition is being communicated. This is used in cases where a data structure definition is returned in the context of a dataflow which uses only a subset of its dimensions, e.g. when querying for a dataflow and its descendants, or for a schema for a dataflow. In this case, the dimensions not used by the dataflow, as well as any groups and attributes which are not relevant for the dataflow, may be omitted."
 						},
 						"dataStructureComponents":{
 							"$ref":"#/$defs/DataStructureComponentsType",

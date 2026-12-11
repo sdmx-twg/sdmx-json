@@ -66,8 +66,9 @@ has sent it. Any members MAY be specified within `meta` objects.
     the transmission.
 - names - *Object* *optional*. Human-readable localised *[names](#names)* for
     the transmission.
-- sender - *Object*. *[Sender](#sender)* contains information about the party
-    that is transmitting the message.
+- sender - *Object* *optional*. *[Sender](#sender)* contains information about the party
+    that is transmitting the message. A message without a sender is equivalent to
+    a message whose sender has the id `ZZZ`.
 - receivers - *Array* *optional* of *[Receiver](#receiver)* objects thats
     contain information about the party that is receiving the message. This can
     be useful if the WS requires authentication.
