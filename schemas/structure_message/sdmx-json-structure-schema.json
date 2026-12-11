@@ -420,7 +420,10 @@
 				},
 				"sender":{
 					"$ref":"#/$defs/party",
-					"description":"Sender is information about the party that is transmitting the message."
+					"description":"Sender is information about the party that is transmitting the message. It is optional: a message without a sender is equivalent to a message whose sender has the id ZZZ.",
+					"default":{
+						"id":"ZZZ"
+					}
 				},
 				"receivers":{
 					"description":"Receiver is information about the part(y/ies) that is/are the intended recipient(s) of the message. This can be useful if the WS requires authentication.",
@@ -436,8 +439,7 @@
 			},
 			"required":[
 				"id",
-				"prepared",
-				"sender"
+				"prepared"
 			],
 			"$ref":"#/$defs/specificationExtensions",
 			"unevaluatedProperties":false
