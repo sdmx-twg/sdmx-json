@@ -53,8 +53,7 @@
 			"type":"object",
 			"required":[
 				"id",
-				"prepared",
-				"sender"
+				"prepared"
 			],
 			"properties":{
 				"schema":{
@@ -103,8 +102,11 @@
 					"$ref":"#/$defs/localisedText"
 				},
 				"sender":{
-					"description":"Name provides a name for the transmission. Multiple instances allow for parallel language values.",
-					"$ref":"#/$defs/party"
+					"description":"Sender is information about the party that is transmitting the message. It is optional: a message without a sender is equivalent to a message whose sender has the id ZZZ.",
+					"$ref":"#/$defs/party",
+					"default":{
+						"id":"ZZZ"
+					}
 				},
 				"receivers":{
 					"description":"Receiver is information about the part(y/ies) that is/are the intended recipient(s) of the message. This can be useful if the WS requires authentication.",
