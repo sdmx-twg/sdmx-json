@@ -186,14 +186,8 @@ their `required` list as it stands, because a stub never contains a custom type
 object. The `const` of `customStructureDefinition` and the type of every
 property apply whenever the property is present, in a stub as in a full
 instance, and so do the mutually exclusive sets (section 5c), which only forbid
-properties. A generated schema does not forbid a stub from carrying content: as
-in SDMX-ML, what a stub omits is left to its sender.
-
-Unlike XML Schema 1.0, which cannot make an element mandatory only when an
-attribute has a given value, and so makes every immediate child of the instance
-optional in the generated XSD, JSON Schema can express the condition, so a full
-instance which omits a mandatory property is still rejected by the generated
-schema.
+properties. A generated schema does not forbid a stub from carrying content:
+what a stub omits is left to its sender.
 
 ### Abstract definitions and extension
 
