@@ -4560,7 +4560,7 @@
 			"unevaluatedProperties":false
 		},
 		"CustomStructureInstanceType":{
-			"description":"CustomStructureInstanceType describes the structure of an instance of a custom structure definition. An instance is always a maintainable artefact and carries a mandatory 'customStructureDefinition' field which references, by URN, the custom structure definition to which it conforms. The remaining fields of the instance are the properties declared by that definition, each reported under its own identifier, and are therefore not known to this schema: this schema validates the maintainable parts and the reference to the definition, while a validator equipped with the dynamically generated JSON schemas of the custom structure definitions it knows validates the instances in full. A property whose maxOccurs is 1 reports its value directly and any other property reports its values in an array; a value is a string (a reference property holding the URN of the referenced artefact, an indirect reference holding an identifier, and any other value its lexical representation), a localised value (see LocalisedValueType) or a nested object conforming to a custom type. Where the definition has a base of 'ItemScheme', the instance reports its items in the 'items' property. This type is deliberately left open and does not forbid unevaluated properties.",
+			"description":"CustomStructureInstanceType describes the structure of an instance of a custom structure definition. An instance is always a maintainable artefact and carries a 'customStructureDefinition' field which references, by URN, the custom structure definition to which it conforms. Unless the artefact is returned as a stub (isExternalReference true), it must contain the 'customStructureDefinition' property; like the stub of any other maintainable artefact, a stub of an instance need carry only the maintainable properties (id, agencyID, version, name and the structureURL at which the full instance can be retrieved). The remaining fields of the instance are the properties declared by that definition, each reported under its own identifier, and are therefore not known to this schema: this schema validates the maintainable parts and the reference to the definition, while a validator equipped with the dynamically generated JSON schemas of the custom structure definitions it knows validates the instances in full. A property whose maxOccurs is 1 reports its value directly and any other property reports its values in an array; a value is a string (a reference property holding the URN of the referenced artefact, an indirect reference holding an identifier, and any other value its lexical representation), a localised value (see LocalisedValueType) or a nested object conforming to a custom type. Where the definition has a base of 'ItemScheme', the instance reports its items in the 'items' property. This type is deliberately left open and does not forbid unevaluated properties.",
 			"type":"object",
 			"allOf":[
 				{
@@ -4570,7 +4570,7 @@
 					"properties":{
 						"customStructureDefinition":{
 							"$ref":"#/$defs/CustomStructureDefinitionReferenceType",
-							"description":"Urn reference to the custom structure definition to which this instance conforms. Because the reference includes the version of the definition, instances conforming to different versions of the same definition may coexist in one message. The definition is never an abstract one: an instance of a definition which extends an abstract definition references the extending definition."
+							"description":"Urn reference to the custom structure definition to which this instance conforms. It is mandatory, unless the instance is returned as a stub (isExternalReference true). Because the reference includes the version of the definition, instances conforming to different versions of the same definition may coexist in one message. The definition is never an abstract one: an instance of a definition which extends an abstract definition references the extending definition."
 						},
 						"isPartial":{
 							"type":"boolean",
@@ -4579,9 +4579,21 @@
 					}
 				}
 			],
-			"required":[
-				"customStructureDefinition"
-			]
+			"if":{
+				"properties":{
+					"isExternalReference":{
+						"const":true
+					}
+				},
+				"required":[
+					"isExternalReference"
+				]
+			},
+			"else":{
+				"required":[
+					"customStructureDefinition"
+				]
+			}
 		},
 		"CustomTypeSchemeType":{
 			"description":"Deprecated. The custom type schemes are deprecated in SDMX 3.2: the default conversions between VTL and SDMX data types apply, unless overridden by the representation defined in the data structure definition of the referenced SDMX artefact; the VTL NULLs become missing values in SDMX, the VTL literals are written in the default format, and explicit type conversions are expressed in the VTL program through the cast operator. CustomTypeSchemeType defines a collection of custom types that are used in transformations. Unless the artefact is returned as a stub, it must contain the 'vtlVersion' property.",
