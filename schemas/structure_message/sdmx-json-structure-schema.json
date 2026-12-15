@@ -4279,7 +4279,7 @@
 			]
 		},
 		"CustomStructureDefinitionType":{
-			"description":"CustomStructureDefinitionType describes the structure of a custom structure definition. A custom structure definition allows an agency to define the schema of a new maintainable structure type which does not exist in the SDMX Information Model. It declares the content model to which instances of the custom structure must conform: a collection of properties, the mutually exclusive constraints over those properties, and a collection of locally defined custom types. Unless the artefact is returned as a stub, it must contain the 'sdmxClassName' property. When 'base' is 'ItemScheme', the definition must declare a property identified 'items' whose representation is a 'customType' extending 'Nameable'; that property plays the item role and may occur zero or more times. A custom structure definition may be abstract, in which case it has no instances of its own and exists to be extended by other custom structure definitions. A definition which extends an abstract definition inherits the properties, mutually exclusive sets and custom types of that definition, and the content it declares itself is added to what it inherits.",
+			"description":"CustomStructureDefinitionType describes the structure of a custom structure definition. A custom structure definition allows an agency to define the schema of a new maintainable structure type which does not exist in the SDMX Information Model. It declares the content model to which instances of the custom structure must conform: a collection of properties, the mutually exclusive constraints over those properties, and a collection of locally defined custom types. It must contain the 'sdmxClassName' property, even when it is returned as a stub (isExternalReference true), because without it a system can not tell which class the definition describes. When 'base' is 'ItemScheme', the definition must declare a property identified 'items' whose representation is a 'customType' extending 'Nameable'; that property plays the item role and may occur zero or more times. A custom structure definition may be abstract, in which case it has no instances of its own and exists to be extended by other custom structure definitions. A definition which extends an abstract definition inherits the properties, mutually exclusive sets and custom types of that definition, and the content it declares itself is added to what it inherits.",
 			"type":"object",
 			"allOf":[
 				{
@@ -4293,7 +4293,7 @@
 						},
 						"sdmxClassName":{
 							"$ref":"#/$defs/ClassNameType",
-							"description":"The class name used in the URN of instances of this custom structure definition (e.g. PivotTable). It is decoupled from the identifier of the definition; the maintenance agency is responsible for ensuring that the same class name is not used by two different custom structure definitions which it maintains. An abstract definition has a class name even though it has no instances: the class identifies the definition and every definition which extends it, so that a system can address them collectively (e.g. to retrieve the instances of all definitions which extend it, or as the target class of a reference). The URN of an instance always carries the class name of the non-abstract definition to which the instance conforms, never that of a definition which it extends."
+							"description":"The class name used in the URN of instances of this custom structure definition (e.g. PivotTable). It is mandatory, including when the definition is returned as a stub (isExternalReference true). It is decoupled from the identifier of the definition; the maintenance agency is responsible for ensuring that the same class name is not used by two different custom structure definitions which it maintains. An abstract definition has a class name even though it has no instances: the class identifies the definition and every definition which extends it, so that a system can address them collectively (e.g. to retrieve the instances of all definitions which extend it, or as the target class of a reference). The URN of an instance always carries the class name of the non-abstract definition to which the instance conforms, never that of a definition which it extends."
 						},
 						"base":{
 							"$ref":"#/$defs/CustomStructureBaseType",
@@ -4331,7 +4331,8 @@
 						}
 					},
 					"required":[
-						"version"
+						"version",
+						"sdmxClassName"
 					]
 				}
 			],

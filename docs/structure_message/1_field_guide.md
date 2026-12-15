@@ -3077,10 +3077,12 @@ In addition, `customStructureDefinition` has the following properties:
   *[customStructure](#customstructure)* is not restricted in this way, and may
   use either version format.
 - sdmxClassName - *String*. The class name used in the URN of instances of this
-  custom structure definition (e.g. `PivotTable`). It is decoupled from the
-  identifier of the definition; the maintenance agency is responsible for
-  ensuring that the same class name is not used by two different custom
-  structure definitions which it maintains. Class names are in camel case,
+  custom structure definition (e.g. `PivotTable`). It is mandatory even when the
+  definition is returned as a stub (`isExternalReference` true), because without
+  it a system can not tell which class the definition describes. It is
+  decoupled from the identifier of the definition; the maintenance agency is
+  responsible for ensuring that the same class name is not used by two different
+  custom structure definitions which it maintains. Class names are in camel case,
   starting with an upper case letter. An abstract definition has a class name
   even though it has no instances: the class identifies the definition and
   every definition which extends it, so that a system can address them
