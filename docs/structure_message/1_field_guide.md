@@ -3090,11 +3090,12 @@ In addition, `customStructureDefinition` has the following properties:
   it, or as the target class of a reference). The URN of an instance always
   carries the class name of the non-abstract definition to which the instance
   conforms, never that of a definition which it extends.
-- base - *String* *optional*. What this custom structure definition extends:
-  either an SDMx base type, `Maintainable` or `ItemScheme`, or the URN of an
-  abstract custom structure definition. Instances are always maintainable
-  artefacts (`agencyID`, `id`, `version` and `name` as a minimum), so the field
-  is omitted when it holds its default of `Maintainable`.
+- base - *String*. What this custom structure definition extends: either an
+  SDMx base type, `Maintainable` or `ItemScheme`, or the URN of an abstract
+  custom structure definition. It is mandatory even when the definition is
+  returned as a stub (`isExternalReference` true), and has no default. Instances
+  are always maintainable artefacts (`agencyID`, `id`, `version` and `name` as a
+  minimum).
     - Where the base is a URN, only an abstract definition (`isAbstract` set to
       `true`) may be referenced. The extending definition may itself be
       abstract, so that chains of any depth may be built, but the chain must be
@@ -3155,6 +3156,7 @@ In addition, `customStructureDefinition` has the following properties:
             }
         ],
         "sdmxClassName": "PivotTable",
+        "base": "Maintainable",
         "properties": [
             {
                 "id": "dataflow",
@@ -3555,8 +3557,8 @@ See the schema file for more information.
 
 *Object*. VtlExecution specifies how the data of the input VTL Data Sets of a
 transformation scheme are retrieved. The `transformationScheme` reference and at
-least one data extraction are mandatory, also when the execution is returned as
-a stub (`isExternalReference` true). The query extractions (`queryExtractions`)
+least one data extraction are mandatory, unless the execution is returned as a
+stub (`isExternalReference` true). The query extractions (`queryExtractions`)
 query a web service compliant with the SDMX REST API (`entryPoint`, optional
 `context` and `sdmxApiVersion`), and the URL extractions (`urlExtractions`) call
 a URL built from a `urlTemplate`, for web services that are not fully compliant.

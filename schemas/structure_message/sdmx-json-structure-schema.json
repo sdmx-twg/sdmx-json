@@ -4262,7 +4262,7 @@
 			]
 		},
 		"CustomStructureSDMXBaseType":{
-			"description":"CustomStructureSDMXBaseType provides an enumeration of the SDMX base types available to a custom structure definition. 'Maintainable' (the default, and omitted when it applies) indicates that instances are plain maintainable artefacts; 'ItemScheme' indicates that instances are item schemes, the 'items' property of the definition declaring the item type.",
+			"description":"CustomStructureSDMXBaseType provides an enumeration of the SDMX base types available to a custom structure definition. 'Maintainable' indicates that instances are plain maintainable artefacts; 'ItemScheme' indicates that instances are item schemes, the 'items' property of the definition declaring the item type.",
 			"type":"string",
 			"enum":[
 				"Maintainable",
@@ -4279,7 +4279,7 @@
 			]
 		},
 		"CustomStructureDefinitionType":{
-			"description":"CustomStructureDefinitionType describes the structure of a custom structure definition. A custom structure definition allows an agency to define the schema of a new maintainable structure type which does not exist in the SDMX Information Model. It declares the content model to which instances of the custom structure must conform: a collection of properties, the mutually exclusive constraints over those properties, and a collection of locally defined custom types. It must contain the 'sdmxClassName' property, even when it is returned as a stub (isExternalReference true), because without it a system can not tell which class the definition describes. When 'base' is 'ItemScheme', the definition must declare a property identified 'items' whose representation is a 'customType' extending 'Nameable'; that property plays the item role and may occur zero or more times. A custom structure definition may be abstract, in which case it has no instances of its own and exists to be extended by other custom structure definitions. A definition which extends an abstract definition inherits the properties, mutually exclusive sets and custom types of that definition, and the content it declares itself is added to what it inherits.",
+			"description":"CustomStructureDefinitionType describes the structure of a custom structure definition. A custom structure definition allows an agency to define the schema of a new maintainable structure type which does not exist in the SDMX Information Model. It declares the content model to which instances of the custom structure must conform: a collection of properties, the mutually exclusive constraints over those properties, and a collection of locally defined custom types. It must contain the 'sdmxClassName' and 'base' properties, even when it is returned as a stub (isExternalReference true), because without them a system can not tell which class the definition describes, nor what that class extends. When 'base' is 'ItemScheme', the definition must declare a property identified 'items' whose representation is a 'customType' extending 'Nameable'; that property plays the item role and may occur zero or more times. A custom structure definition may be abstract, in which case it has no instances of its own and exists to be extended by other custom structure definitions. A definition which extends an abstract definition inherits the properties, mutually exclusive sets and custom types of that definition, and the content it declares itself is added to what it inherits.",
 			"type":"object",
 			"allOf":[
 				{
@@ -4297,8 +4297,7 @@
 						},
 						"base":{
 							"$ref":"#/$defs/CustomStructureBaseType",
-							"default":"Maintainable",
-							"description":"What this custom structure definition extends: either an SDMx base type ('Maintainable', the default, or 'ItemScheme'), or a reference, by URN, to an abstract custom structure definition. Instances are always maintainable artefacts (agencyID, id, version and name as a minimum), so the field is omitted when it holds its default of 'Maintainable'. Where the base is a reference, only an abstract definition (isAbstract true) may be referenced; the extending definition may itself be abstract, so that chains of any depth may be built, but the chain must be acyclic and ends at a definition whose base is 'Maintainable' or 'ItemScheme'. That SDMx base type is the base type of every definition in the chain, and determines the URN package of their instances (custom or customscheme). The extending definition inherits every property, mutually exclusive set and custom type of the definition it extends, and of those which that definition in turn extends. Extension is additive only: the extending definition must not declare a property or a custom type with an identifier which it inherits, and must not name an inherited property as a member of a mutually exclusive set. Its own properties and custom types may use inherited custom types ('customType', 'extendsType'), and its indirect reference properties may name an inherited property as their context. The reference is to an explicit version; late binding (e.g. 1.0+.0) is not permitted. The content of the extended definition is part of the content model of this one, so the class which this definition describes, and the instance schema generated from it, must not change without a change to the version of this definition. To take up a new version of the definition it extends, a definition is itself given a new version. If the SDMx base type is 'ItemScheme', the definition must have an 'items' property whose representation is a 'customType' extending 'Nameable'; the property may be inherited from an extended definition, and an abstract definition may leave it to be declared by the definitions which extend it."
+							"description":"What this custom structure definition extends: either an SDMx base type ('Maintainable' or 'ItemScheme'), or a reference, by URN, to an abstract custom structure definition. It is mandatory, including when the definition is returned as a stub (isExternalReference true), and has no default. Instances are always maintainable artefacts (agencyID, id, version and name as a minimum). Where the base is a reference, only an abstract definition (isAbstract true) may be referenced; the extending definition may itself be abstract, so that chains of any depth may be built, but the chain must be acyclic and ends at a definition whose base is 'Maintainable' or 'ItemScheme'. That SDMx base type is the base type of every definition in the chain, and determines the URN package of their instances (custom or customscheme). The extending definition inherits every property, mutually exclusive set and custom type of the definition it extends, and of those which that definition in turn extends. Extension is additive only: the extending definition must not declare a property or a custom type with an identifier which it inherits, and must not name an inherited property as a member of a mutually exclusive set. Its own properties and custom types may use inherited custom types ('customType', 'extendsType'), and its indirect reference properties may name an inherited property as their context. The reference is to an explicit version; late binding (e.g. 1.0+.0) is not permitted. The content of the extended definition is part of the content model of this one, so the class which this definition describes, and the instance schema generated from it, must not change without a change to the version of this definition. To take up a new version of the definition it extends, a definition is itself given a new version. If the SDMx base type is 'ItemScheme', the definition must have an 'items' property whose representation is a 'customType' extending 'Nameable'; the property may be inherited from an extended definition, and an abstract definition may leave it to be declared by the definitions which extend it."
 						},
 						"isAbstract":{
 							"type":"boolean",
@@ -4332,7 +4331,8 @@
 					},
 					"required":[
 						"version",
-						"sdmxClassName"
+						"sdmxClassName",
+						"base"
 					]
 				}
 			],
@@ -5321,7 +5321,7 @@
 			"unevaluatedProperties":false
 		},
 		"VtlExecutionType":{
-			"description":"VtlExecutionType describes the structure of a VTL execution, which specifies how the data of the input VTL Data Sets of a transformation scheme are retrieved, so that the transformation scheme can be executed on the basis of its SDMX definition. A VTL execution is an execution configuration, maintained independently of the transformation scheme: several executions can reference the same transformation scheme, also one maintained by another organisation, and the sources of the data can change without a new version of the transformation scheme. It contains at most one data extraction for each input VTL Data Set; the data of the inputs without a data extraction are provided to the VTL engine at run time. A VTL execution returned as a stub (isExternalReference true) still contains the transformationScheme property and at least one data extraction.",
+			"description":"VtlExecutionType describes the structure of a VTL execution, which specifies how the data of the input VTL Data Sets of a transformation scheme are retrieved, so that the transformation scheme can be executed on the basis of its SDMX definition. A VTL execution is an execution configuration, maintained independently of the transformation scheme: several executions can reference the same transformation scheme, also one maintained by another organisation, and the sources of the data can change without a new version of the transformation scheme. It contains at most one data extraction for each input VTL Data Set; the data of the inputs without a data extraction are provided to the VTL engine at run time. Unless the artefact is returned as a stub (isExternalReference true), it must contain the 'transformationScheme' property and at least one data extraction.",
 			"type":"object",
 			"allOf":[
 				{
@@ -5331,7 +5331,7 @@
 					"properties":{
 						"transformationScheme":{
 							"$ref":"#/$defs/TransformationSchemeReferenceType",
-							"description":"References the transformation scheme to be executed."
+							"description":"References the transformation scheme to be executed. It is mandatory, unless the VTL execution is returned as a stub (isExternalReference true)."
 						},
 						"queryExtractions":{
 							"type":"array",
@@ -5349,24 +5349,36 @@
 								"description":"Retrieval of the data of an input VTL Data Set through a URL built from a template, for web services that are not fully compliant with the SDMX REST API."
 							}
 						}
-					},
-					"required":[
-						"transformationScheme"
-					],
-					"anyOf":[
-						{
-							"required":[
-								"queryExtractions"
-							]
-						},
-						{
-							"required":[
-								"urlExtractions"
-							]
-						}
-					]
+					}
 				}
 			],
+			"if":{
+				"properties":{
+					"isExternalReference":{
+						"const":true
+					}
+				},
+				"required":[
+					"isExternalReference"
+				]
+			},
+			"else":{
+				"required":[
+					"transformationScheme"
+				],
+				"anyOf":[
+					{
+						"required":[
+							"queryExtractions"
+						]
+					},
+					{
+						"required":[
+							"urlExtractions"
+						]
+					}
+				]
+			},
 			"$ref":"#/$defs/specificationExtensions",
 			"unevaluatedProperties":false
 		},
