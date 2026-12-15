@@ -3077,10 +3077,12 @@ In addition, `customStructureDefinition` has the following properties:
   *[customStructure](#customstructure)* is not restricted in this way, and may
   use either version format.
 - sdmxClassName - *String*. The class name used in the URN of instances of this
-  custom structure definition (e.g. `PivotTable`). It is decoupled from the
-  identifier of the definition; the maintenance agency is responsible for
-  ensuring that the same class name is not used by two different custom
-  structure definitions which it maintains. Class names are in camel case,
+  custom structure definition (e.g. `PivotTable`). It is mandatory even when the
+  definition is returned as a stub (`isExternalReference` true), because without
+  it a system can not tell which class the definition describes. It is
+  decoupled from the identifier of the definition; the maintenance agency is
+  responsible for ensuring that the same class name is not used by two different
+  custom structure definitions which it maintains. Class names are in camel case,
   starting with an upper case letter. An abstract definition has a class name
   even though it has no instances: the class identifies the definition and
   every definition which extends it, so that a system can address them
@@ -3093,6 +3095,10 @@ In addition, `customStructureDefinition` has the following properties:
   abstract custom structure definition. Instances are always maintainable
   artefacts (`agencyID`, `id`, `version` and `name` as a minimum), so the field
   is omitted when it holds its default of `Maintainable`.
+  The default applies only to a full definition: where the definition is
+  returned as a stub (`isExternalReference` true), a missing `base` means that
+  the base is not stated, not that it is `Maintainable`, and the full definition
+  must be retrieved to determine it.
     - Where the base is a URN, only an abstract definition (`isAbstract` set to
       `true`) may be referenced. The extending definition may itself be
       abstract, so that chains of any depth may be built, but the chain must be
@@ -3208,8 +3214,8 @@ instances.
   identifiers `id`, `name`,
   `names`, `description`, `descriptions` (the base fields supplied implicitly by
   the extension base), `items` (the items property of item scheme based custom
-  structures) and `customStructureDefinition` (the mandatory reference of every
-  instance to its defining custom structure definition) are reserved.
+  structures) and `customStructureDefinition` (the reference of every instance
+  to its defining custom structure definition) are reserved.
 - description - *String* *optional*. A human-readable description documenting
   the property. A property has no name; its identifier serves that role. Unlike
   the descriptions of the SDMX artefacts, the description of a property is a
@@ -3354,8 +3360,12 @@ acyclic.
 
 *Object*. An instance of a
 *[customStructureDefinition](#customstructuredefinition)*. An instance is always
-a maintainable artefact and carries a mandatory reference to the custom
-structure definition to which it conforms. Its remaining fields are the
+a maintainable artefact and carries a reference to the custom structure
+definition to which it conforms. Unless the instance is returned as a stub
+(`isExternalReference` true), it must contain the `customStructureDefinition`
+property and the properties which its definition makes mandatory; like the stub
+of any other maintainable artefact, a stub need carry only the maintainable
+properties. Its remaining fields are the
 properties declared by that definition and are therefore not known to the
 SDMX-JSON structure schema: that schema validates the maintainable parts and the
 reference to the definition, while a validator equipped with the dynamically
@@ -3396,7 +3406,8 @@ See *[Common SDMX artefact properties](#common-sdmx-artefact-properties)*.
 In addition, `customStructure` has the following properties:
 
 - customStructureDefinition - *String*. Urn reference to the custom structure
-  definition to which this instance conforms. Because the reference includes the
+  definition to which this instance conforms. It is mandatory, unless the
+  instance is returned as a stub. Because the reference includes the
   version of the definition, instances conforming to different versions of the
   same definition may coexist in one message. The definition is never an
   abstract one: an instance of a definition which extends an abstract
@@ -3548,8 +3559,8 @@ See the schema file for more information.
 
 *Object*. VtlExecution specifies how the data of the input VTL Data Sets of a
 transformation scheme are retrieved. The `transformationScheme` reference and at
-least one data extraction are mandatory, also when the execution is returned as
-a stub (`isExternalReference` true). The query extractions (`queryExtractions`)
+least one data extraction are mandatory, unless the execution is returned as a
+stub (`isExternalReference` true). The query extractions (`queryExtractions`)
 query a web service compliant with the SDMX REST API (`entryPoint`, optional
 `context` and `sdmxApiVersion`), and the URL extractions (`urlExtractions`) call
 a URL built from a `urlTemplate`, for web services that are not fully compliant.

@@ -18,7 +18,7 @@
 					"properties":{
 						"customStructureDefinition":{
 							"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:GLOSSARY(1.0.0)",
-							"description":"Mandatory reference to the custom structure definition to which this instance conforms. The fixed value guarantees the reference matches the definition from which this schema was generated."
+							"description":"Reference to the custom structure definition to which this instance conforms. It is mandatory unless the instance is returned as a stub (isExternalReference true), as required by CustomStructureInstanceType. The fixed value guarantees the reference matches the definition from which this schema was generated."
 						},
 						"items":{
 							"type":"array",

@@ -11,16 +11,17 @@ What the official schema does describe is the *definition* itself
 and the parts of an *instance* that every SDMX artefact has
 (`data/customStructures`, where the instances are grouped in one array per class
 and validated by `CustomStructureInstanceType`): `id`,
-`agencyID`, `version`, `name`, `links`, and the mandatory
+`agencyID`, `version`, `name`, `links`, and the
 `customStructureDefinition` field that says which definition the instance
-follows. `CustomStructureInstanceType` is deliberately **open** — it does not set
+follows, which is mandatory unless the instance is a stub. `CustomStructureInstanceType` is deliberately **open** — it does not set
 `unevaluatedProperties: false` — so the agency's own fields are allowed through
 without being checked.
 
 Everything else has to come from a second schema, **derived from the CSD**. Given
 a definition that declares a `dataflow` property and a repeating `rows` property,
 you can work out mechanically that instances must carry a `dataflow` field
-holding a dataflow URN and may carry a `rows` array. That derived schema is what
+holding a dataflow URN — unless the instance is a stub — and may carry a `rows`
+array. That derived schema is what
 the `*-schema.json` files in this folder are. They are not part of the SDMX
 distribution and never will be: there is one per CSD version, they are produced by
 software from the CSD, and they are only meaningful to systems that know about
@@ -114,7 +115,8 @@ collide with a Custom Type `id` in the CSD, since those are the names a modeller
                 "cols":     { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/RowColType" } },
                 "slice":    { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/SliceType" } }
             },
-            "required": ["dataflow"]
+            "if":   { "properties": { "isExternalReference": { "const": true } }, "required": ["isExternalReference"] },
+            "else": { "required": ["dataflow"] }
         }
     ],
     "unevaluatedProperties": false
@@ -139,8 +141,53 @@ The root type is the SdmxClassName of the CSD, with the following properties:
 **unevaluatedProperties**  fixed value `false`
 
 As the root type is also a custom type, the rules in section 5 apply to the `properties` section. In addition
-this section requires the `customStructureDefinition` property which defines the URN of the CSD which this schema 
-is generated for.
+this section declares the `customStructureDefinition` property, fixed by a `const` to the URN of the CSD which this
+schema is generated for.
+
+### Stubs
+
+An instance may be returned as a stub. A stub is an instance with
+`isExternalReference` set to `true`: like the stub of any other maintainable
+artefact, it carries only the maintainable properties (`id`, `agencyID`,
+`version`, `name`, and the `structureURL` where the full instance can be
+retrieved), and none of the content which its definition declares — not even
+the reference to the definition. A stub of the pivot table above is just:
+
+```json
+{
+    "id": "POP_SEX_AGE", "agencyID": "OECD", "version": "1.0.0",
+    "name": "Population by Sex and Age",
+    "isExternalReference": true,
+    "structureURL": "https://registry.example.org/sdmx/v2/structure/custom.imf.PivotTable/OECD/POP_SEX_AGE/1.0.0"
+}
+```
+
+So the mandatory properties of the definition are required only of a full
+instance. The root type therefore does not put its `required` list directly on
+the branch which declares the properties; it wraps it in an `if`/`else` on
+`isExternalReference`:
+
+```json
+"if":   { "properties": { "isExternalReference": { "const": true } }, "required": ["isExternalReference"] },
+"else": { "required": ["dataflow"] }
+```
+
+The `else` holds what would otherwise be the `required` list, built by the rules
+of section 5a. When that list is empty — as for the glossary and the dashboard,
+whose properties are all optional — generate neither the `if` nor the `else`.
+`isExternalReference` defaults to `false`, so an instance which omits it is a
+full instance, and `"required": ["isExternalReference"]` inside the `if` stops
+it from matching vacuously. `CustomStructureInstanceType` applies the same
+condition to `customStructureDefinition`, so the official schema alone accepts a
+stub with no reference to its definition.
+
+The rule applies only to the root type. The properties of a custom type keep
+their `required` list as it stands, because a stub never contains a custom type
+object. The `const` of `customStructureDefinition` and the type of every
+property apply whenever the property is present, in a stub as in a full
+instance, and so do the mutually exclusive sets (section 5c), which only forbid
+properties. A generated schema does not forbid a stub from carrying content:
+what a stub omits is left to its sender.
 
 ### Abstract definitions and extension
 
@@ -255,7 +302,8 @@ taken from the definition being generated, never from one it extends:
                 "measure":   { "$ref": "<structure-schema>#/$defs/idType" },
                 "series":    { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/SeriesType" } }
             },
-            "required": ["dataflow", "chartType", "measure"]
+            "if":   { "properties": { "isExternalReference": { "const": true } }, "required": ["isExternalReference"] },
+            "else": { "required": ["dataflow", "chartType", "measure"] }
         }
     ],
     "unevaluatedProperties": false
@@ -423,7 +471,9 @@ For the array case, set `minItems` to `minOccurs` when that is 2 or more, and to
 `1` otherwise — an empty array is never a meaningful way to report "no values";
 omit the field instead. Set `maxItems` to `maxOccurs` when it is stated. Finally,
 if `minOccurs` is 1 or more, add the field to the containing object's `required`
-list, in both the array and the single-value case.
+list, in both the array and the single-value case. For the properties of the
+root type that list is placed in the `else` of the stub condition (section 2),
+so that it applies only to a full instance.
 
 A property that belongs to a `mutuallyExclusive` set is effectively optional
 whatever its `minOccurs` says, because at most one member of the set may appear.
@@ -444,8 +494,8 @@ produces:
 "definition": { "type": "array", "minItems": 1, "items": { "$ref": "<structure-schema>#/$defs/LocalisedValueType" } }
 ```
 
-with `"required": ["dataflow"]` on the pivot table and `"required": ["definition"]`
-on the term.
+with `"required": ["dataflow"]` on the pivot table, in the `else` of its stub
+condition, and `"required": ["definition"]` on the term.
 
 ### 5b. Representation decides the value schema
 
@@ -718,11 +768,15 @@ Six points are worth understanding before you write your own:
   message and each is routed to its own generated schema.
 
 Because the dispatch reads `customStructureDefinition`, that field must be present
-on every instance you want checked in depth. It is mandatory in any case —
-`CustomStructureInstanceType` requires it, and a reader cannot resolve the
-definition without it — but it is worth being aware that an instance which omits
-it is not merely invalid, it is also unrouted, so its content goes unchecked. The
-instance's *own* URN plays no part in this and need not be present.
+on every instance you want checked in depth. It is mandatory for every instance
+which is not a stub — `CustomStructureInstanceType` requires it, and a reader
+cannot resolve the definition without it — but it is worth being aware that a
+full instance which omits it is not merely invalid, it is also unrouted, so its
+content goes unchecked. A stub may omit it, and is then checked by part one
+alone, which is all a stub needs; a stub which does carry it is routed like any
+other instance, and the generated schema accepts it because its mandatory
+properties apply only to a full instance (section 2). The instance's *own* URN
+plays no part in this and need not be present.
 
 # Examples
 

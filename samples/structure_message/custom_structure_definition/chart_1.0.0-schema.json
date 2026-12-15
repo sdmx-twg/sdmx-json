@@ -18,11 +18,11 @@
 					"properties":{
 						"customStructureDefinition":{
 							"const":"urn:sdmx:org.sdmx.infomodel.csd.CustomStructureDefinition=IMF:CHART(1.0.0)",
-							"description":"Mandatory reference to the custom structure definition to which this instance conforms. The fixed value is the URN of CHART, the definition from which this schema was generated, never that of the abstract definition it extends."
+							"description":"Reference to the custom structure definition to which this instance conforms. It is mandatory unless the instance is returned as a stub (isExternalReference true), as required by CustomStructureInstanceType. The fixed value is the URN of CHART, the definition from which this schema was generated, never that of the abstract definition it extends."
 						},
 						"dataflow":{
 							"$ref":"https://json.sdmx.org/2.2/sdmx-json-structure-schema.json#/$defs/DataflowReferenceType",
-							"description":"Inherited from VISUALISATION. reference ['Dataflow'], maxOccurs 1 and mandatory: the URN of the referenced dataflow."
+							"description":"Inherited from VISUALISATION. reference ['Dataflow'], maxOccurs 1 and mandatory unless the instance is a stub: the URN of the referenced dataflow."
 						},
 						"axes":{
 							"description":"Inherited from VISUALISATION.",
@@ -33,13 +33,13 @@
 							}
 						},
 						"chartType":{
-							"description":"format dataType 'String' pattern '(bar|line|pie|scatter)', maxOccurs 1 and mandatory.",
+							"description":"format dataType 'String' pattern '(bar|line|pie|scatter)', maxOccurs 1 and mandatory unless the instance is a stub.",
 							"type":"string",
 							"pattern":"^(bar|line|pie|scatter)$"
 						},
 						"measure":{
 							"$ref":"https://json.sdmx.org/2.2/sdmx-json-structure-schema.json#/$defs/idType",
-							"description":"indirectReference targetClass 'Measure' context 'dataflow', maxOccurs 1 and mandatory: the identifier of a measure of the dataflow referenced by the inherited 'dataflow' property. Resolution is validated by the system, not by this schema."
+							"description":"indirectReference targetClass 'Measure' context 'dataflow', maxOccurs 1 and mandatory unless the instance is a stub: the identifier of a measure of the dataflow referenced by the inherited 'dataflow' property. Resolution is validated by the system, not by this schema."
 						},
 						"series":{
 							"type":"array",
@@ -49,11 +49,24 @@
 							}
 						}
 					},
-					"required":[
-						"dataflow",
-						"chartType",
-						"measure"
-					]
+					"if":{
+						"description":"An instance returned as a stub (isExternalReference true) need carry only the maintainable properties, so the mandatory properties of the definition are required only of a full instance.",
+						"properties":{
+							"isExternalReference":{
+								"const":true
+							}
+						},
+						"required":[
+							"isExternalReference"
+						]
+					},
+					"else":{
+						"required":[
+							"dataflow",
+							"chartType",
+							"measure"
+						]
+					}
 				}
 			],
 			"unevaluatedProperties":false
