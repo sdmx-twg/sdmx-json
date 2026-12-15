@@ -31,7 +31,6 @@
 					"en": "Defines the layout of a pivot table over a dataflow. Instances of this definition have the URN class urn:sdmx:org.sdmx.infomodel.custom.imf.PivotTable."
 				},
 				"sdmxClassName": "PivotTable",
-				"base": "Maintainable",
 				"properties": [
 					{
 						"id": "dataflow",

@@ -31,7 +31,6 @@
 					"en": "An abstract custom structure definition holding what every visualisation of a dataflow has in common. Being abstract it has no instances and no instance schema is generated for it; it exists to be extended by other definitions, which reference it as their base (see chart_csd.json). It still declares a class name: custom.imf.Visualisation identifies this definition and every definition which extends it, so that a system can address them collectively, for example to retrieve all visualisations maintained by an agency whatever their concrete class."
 				},
 				"sdmxClassName": "Visualisation",
-				"base": "Maintainable",
 				"isAbstract": true,
 				"properties": [
 					{

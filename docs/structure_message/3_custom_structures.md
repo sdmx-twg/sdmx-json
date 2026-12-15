@@ -202,7 +202,6 @@ the samples is `visualisation_csd.json`, which is abstract, and
 {
     "id": "VISUALISATION", "version": "1.0.0", "agencyID": "IMF",
     "sdmxClassName": "Visualisation",
-    "base": "Maintainable",
     "isAbstract": true,
     "properties": [
         { "id": "dataflow", "maxOccurs": 1, "reference": ["Dataflow"] },
@@ -245,11 +244,10 @@ The rules the definitions themselves must follow are:
   depth, but they must be acyclic. A non-abstract definition is therefore always
   a leaf, and the class in an instance URN identifies exactly one definition.
 - **Every chain ends at an SDMx base type.** Following the `base` references
-  upwards always arrives at a definition whose `base` is `Maintainable` or
-  `ItemScheme`, and that is the SDMx base type of every definition in the chain.
-  `base` is mandatory, in a stub as in a full definition, and has no default.
-  The SDMx base type is what selects `custom` or `customscheme` as the root
-  package token of the instance URN. When it is `ItemScheme`, an abstract
+  upwards always arrives at a definition whose `base` is `Maintainable` (stated
+  or by default) or `ItemScheme`, and that is the SDMx base type of every
+  definition in the chain. It is what selects `custom` or `customscheme` as the
+  root package token of the instance URN. When it is `ItemScheme`, an abstract
   definition may leave the `items` property for the extending definitions to
   declare — which lets each of them give its items a different type — but every
   non-abstract definition must end up with one, declared or inherited.

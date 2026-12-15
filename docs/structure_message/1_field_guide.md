@@ -3090,12 +3090,15 @@ In addition, `customStructureDefinition` has the following properties:
   it, or as the target class of a reference). The URN of an instance always
   carries the class name of the non-abstract definition to which the instance
   conforms, never that of a definition which it extends.
-- base - *String*. What this custom structure definition extends: either an
-  SDMx base type, `Maintainable` or `ItemScheme`, or the URN of an abstract
-  custom structure definition. It is mandatory even when the definition is
-  returned as a stub (`isExternalReference` true), and has no default. Instances
-  are always maintainable artefacts (`agencyID`, `id`, `version` and `name` as a
-  minimum).
+- base - *String* *optional*. What this custom structure definition extends:
+  either an SDMx base type, `Maintainable` or `ItemScheme`, or the URN of an
+  abstract custom structure definition. Instances are always maintainable
+  artefacts (`agencyID`, `id`, `version` and `name` as a minimum), so the field
+  is omitted when it holds its default of `Maintainable`.
+  The default applies only to a full definition: where the definition is
+  returned as a stub (`isExternalReference` true), a missing `base` means that
+  the base is not stated, not that it is `Maintainable`, and the full definition
+  must be retrieved to determine it.
     - Where the base is a URN, only an abstract definition (`isAbstract` set to
       `true`) may be referenced. The extending definition may itself be
       abstract, so that chains of any depth may be built, but the chain must be
@@ -3156,7 +3159,6 @@ In addition, `customStructureDefinition` has the following properties:
             }
         ],
         "sdmxClassName": "PivotTable",
-        "base": "Maintainable",
         "properties": [
             {
                 "id": "dataflow",

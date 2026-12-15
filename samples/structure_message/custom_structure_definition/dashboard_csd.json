@@ -31,7 +31,6 @@
 					"en": "A dashboard assembled from pivot tables. Instances of this definition have the URN class urn:sdmx:org.sdmx.infomodel.custom.oecd.Dashboard. This definition references instances of two other custom structure definitions, both maintained by IMF: a panel points at a PivotTable instance (urn class custom.imf.PivotTable), and may name one of that table's rows (custom.imf.PivotTableRow) and one term of the dashboard's glossary (customscheme.imf.GlossaryTerm). A target class is always the class of the referenced object qualified by its URN package, so it carries the maintenance agency of the definition and, through the root package token, whether its instances are item schemes - the definition itself need not be resolved to read the target, and its version does not affect the target."
 				},
 				"sdmxClassName": "Dashboard",
-				"base": "Maintainable",
 				"properties": [
 					{
 						"id": "glossary",
